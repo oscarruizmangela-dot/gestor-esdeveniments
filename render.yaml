@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: gestor-esdeveniments
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_TZ
+        value: Europe/Madrid
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gestor-esdeveniments-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+databases:
+  - name: gestor-esdeveniments-db
+    plan: free
+    region: frankfurt
+    databaseName: gestor
+    user: gestor
