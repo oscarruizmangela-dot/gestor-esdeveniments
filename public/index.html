@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestor d'esdeveniments</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e2e4ea,#262b36);--soft:light-dark(#f3f5f9,#171b23);--pr:light-dark(#0b4f8a,#5aa2e6);--prs:light-dark(#e6eff8,#13263a);--red:light-dark(#c1121f,#ff5a63);--amb:light-dark(#c77700,#f0a930);--grn:light-dark(#1a8a4a,#43c07a);--gry:light-dark(#9aa0ab,#5d6472)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -112,6 +110,76 @@ dl{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:6px 
 .al{border-left:4px solid var(--red);background:var(--soft);padding:8px 12px;border-radius:6px;margin:6px 0}
 .ok{border-left-color:var(--grn)}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}.leg span{display:inline-flex;gap:6px;align-items:center}
+</style>
+<style id="theme-lightning">
+:root{--page:light-dark(#f3f3f3,#16181d);--bg:light-dark(#ffffff,#202329);--ink:light-dark(#181818,#ecedf0);--mut:light-dark(#5c5c5c,#a3a8b3);--line:light-dark(#e5e5e5,#33373f);--bd2:light-dark(#c9c9c9,#4a4f59);--soft:light-dark(#f3f3f3,#2a2d34);--pr:light-dark(#0176d3,#4aa3ff);--prd:light-dark(#014486,#8cc4ff);--prs:light-dark(#eef4ff,#14273d);--red:light-dark(#ba0517,#ff6b6b);--amb:light-dark(#dd7a01,#ffb04a);--grn:light-dark(#2e844a,#4ccf7d);--gry:light-dark(#aeaeae,#5d6370);--sh:0 2px 2px light-dark(rgb(0 0 0/.1),rgb(0 0 0/.4))}
+body{background:var(--page);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.25}
+button,select,input,textarea{font-size:14px}
+@media(max-width:600px){button,select,input,textarea{font-size:16px}}
+button{min-height:32px;padding:0 16px;border-radius:4px;border:1px solid var(--bd2);background:var(--bg);color:var(--pr);font-weight:400;transition:background .1s}
+button:hover{background:var(--soft)}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff}button.p:hover{background:var(--prd);border-color:var(--prd)}
+button.d{color:var(--red)}
+input,select,textarea{min-height:32px;border-radius:4px;border-color:var(--bd2);padding:6px 12px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pr);box-shadow:0 0 3px var(--pr)}
+button:focus-visible,a:focus-visible{outline:0;box-shadow:0 0 3px var(--pr)}
+/* capçalera global i barra de navegació */
+header{background:var(--bg);color:var(--ink);padding:0;box-shadow:var(--sh);position:sticky;top:0;z-index:10}
+header .t{padding:8px max(16px,2vw);border-bottom:1px solid var(--line);min-height:50px}
+header h1{font-size:18px;display:flex;align-items:center;gap:12px}
+header h1::before{content:"";width:20px;height:20px;flex:none;background:radial-gradient(circle,var(--mut) 2px,transparent 2.5px) 0 0/6.67px 6.67px}
+#st{font-size:13px;color:var(--mut);opacity:1}
+#st button{color:var(--pr)!important;border-color:var(--bd2)!important;background:var(--bg)!important}
+nav{margin:0;padding:0 max(16px,2vw);gap:0;border-top:3px solid var(--pr);background:var(--bg)}
+nav a{color:var(--ink);opacity:1;border-radius:0;padding:12px 14px 9px;border-bottom:3px solid transparent;font-size:14px}
+nav a:hover{background:var(--soft)}
+nav a.on{background:var(--prs);color:var(--ink);font-weight:700;border-bottom-color:var(--pr)}
+.bad{background:var(--red);font-weight:700}
+main{padding:12px max(12px,1.5vw) 40px}
+/* capçalera de pàgina */
+main>.bar:first-child{background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:var(--sh);padding:12px 16px;margin-bottom:12px}
+.bar h2{font-size:18px;display:flex;align-items:center;gap:12px}
+main>.bar:first-child h2::before{content:"";width:32px;height:32px;flex:none;border-radius:4px;background:var(--pr) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Crect x='4' y='5' width='16' height='15' rx='2'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E") center/20px no-repeat}
+.seg{border-color:var(--bd2);border-radius:4px}.seg button{min-height:30px;color:var(--ink)}.seg button.on{background:var(--pr);color:#fff;font-weight:400}
+.tabs{border-bottom:1px solid var(--line)}
+.tabs button{color:var(--ink);background:transparent;min-height:40px;border-bottom:3px solid transparent;padding:0 14px}
+.tabs button.on{border-bottom-color:var(--pr);color:var(--ink);font-weight:700}
+/* targetes */
+.mo,.wd,.empty{background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:var(--sh)}
+.mo h3{font-size:16px}
+.empty{border-style:solid}
+.mg span.ev{background:var(--pr)}
+.mg span.td{outline-color:var(--pr);font-weight:700}
+.chip{background:var(--prs);border-left:3px solid var(--pr);border-radius:2px;color:var(--ink);font-size:13px}
+.mn{background:var(--bg);border-color:var(--line);border-radius:4px;overflow:hidden;box-shadow:var(--sh)}
+.mn .hd{background:var(--soft);font-weight:700;color:var(--mut)}
+.mn .o{background:light-dark(#fafaf9,#1b1d22)}
+.mn .td .dn{background:var(--pr)}
+.wd.td{border-color:var(--pr);border-left:3px solid var(--pr)}
+/* taules */
+main table,.md table{background:var(--bg);border:1px solid var(--line);border-radius:4px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--sh)}
+th{background:var(--soft);color:var(--mut);font-weight:700;font-size:13px;padding:8px}
+td{padding:8px;font-size:14px}
+tr:last-child td{border-bottom:0}
+tr.cl:hover{background:var(--prs)}
+tr.cl td:first-child b{color:var(--pr)}
+.pill{background:var(--soft);border:1px solid var(--bd2);border-radius:15rem;font-size:12px;padding:1px 8px}
+@media(max-width:600px){.stack tr{border-bottom:1px solid var(--line)}}
+/* finestres modals */
+.ov{background:light-dark(rgb(8 7 7/.6),rgb(0 0 0/.7));padding:5vh 12px}
+.md{border-radius:4px;padding:0 16px 0;box-shadow:0 2px 3px 0 rgb(0 0 0/.16)}
+.md>h2,.md>form>h2,.md>.eh,.md #pb>.eh{margin:0 -16px 12px;padding:16px;border-bottom:1px solid var(--line);font-size:20px;text-align:center}
+.md #pb>.eh,.md>.eh{text-align:left;align-items:center}
+.md #pb{padding-bottom:16px}
+.md>p:last-child,.md>table:last-child{margin-bottom:16px}
+.acts{margin:16px -16px 0;padding:12px 16px;background:var(--soft);border-top:1px solid var(--line);border-radius:0 0 4px 4px}
+.fg label{color:var(--mut);font-size:12px}
+.desc{background:var(--soft);border-radius:4px;border:1px solid var(--line)}
+#tl li{border-radius:4px;box-shadow:var(--sh);border-color:var(--line)}
+#tl .tt{color:var(--pr)}
+.al{border-radius:4px;border-left-width:4px;background:var(--bg);box-shadow:var(--sh)}
+.leg{font-size:12px}
 </style>
 <div id="ovs"></div>
 
