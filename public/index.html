@@ -100,6 +100,23 @@ body.navc #nav #nb .bad{position:absolute;top:3px;right:2px;margin:0;font-size:1
 /* llistat: Google Calendar */
 a.gc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--pr);text-decoration:none;border:1px solid var(--bd2);border-radius:4px;padding:4px 10px;background:var(--bg)}
 a.gc:hover{background:var(--soft)}
+
+/* ---------- Coming soon ---------- */
+.cs{background:var(--bg);border:1px solid var(--line);border-radius:4px;box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.csh{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 16px;border:0;border-radius:0;background:transparent;color:var(--ink);text-align:left}
+.csh:hover{background:var(--soft)}
+.cst{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--pr)}
+.csx{margin-left:auto;transition:transform .15s;font-size:14px;color:var(--mut)}
+.cs:not(.open) .csx{transform:rotate(-90deg)}
+.csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:4px 12px 14px}
+.csc{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:0;padding:12px;border:1px solid var(--line);border-left:4px solid var(--pr);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.csc:hover{background:var(--prs)}
+.csd{flex:none;width:52px;border-radius:6px;background:var(--pr);color:#fff;text-align:center;padding:6px 0;line-height:1.1}
+.csd b{display:block;font-size:22px}.csd span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.csb{display:flex;flex-direction:column;gap:3px;min-width:0}
+.csn{font-weight:700;font-size:15px;color:var(--pr);overflow:hidden;text-overflow:ellipsis}
+.csw{font-size:12px;font-weight:700;color:var(--grn)}.csw.soon{color:var(--amb)}.csw.now{color:var(--red)}
+.csm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px}.csm .bad{margin-left:0}
 </style>
 <div class="shell">
 <nav id="nav" aria-label="Menú principal">
@@ -284,6 +301,18 @@ function render(){
 /* ---------- calendari ---------- */
 function chip(e){const o=overdue(e.id);return `<button class="chip${e.status==='cancel·lat'?' cx':''}" data-ev="${esc(e.id)}">${o?'<span class="dot r" title="Té tasques vençudes"></span>':''}<span class="nm">${esc(e.name)}</span></button>`}
 function monStart(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)}
+
+/* ---------- Coming soon: els 4 propers esdeveniments ---------- */
+let csOpen=(()=>{try{return localStorage.getItem('csc')!=='0'}catch(e){return true}})();
+function comingSoon(){
+  const t=today();
+  const evs=list('events').filter(e=>evEnd(e)>=t&&e.status!=='cancel·lat').sort((a,b)=>evStart(a).localeCompare(evStart(b))).slice(0,4);
+  if(!evs.length)return'';
+  const when=e=>{const a=evStart(e),b=evEnd(e);if(a<=t&&t<=b)return['Ara mateix','now'];const n=diff(a,t);return[n===0?'Avui':n===1?'Demà':`D'aquí a ${n} dies`,n<=cfg().X?'soon':'']};
+  const cards=evs.map(e=>{const[w,cls]=when(e),ts=evTasks(e.id),f=ts.filter(x=>x.status==='feta').length,o=overdue(e.id),a=evStart(e),b=evEnd(e),d0=pd(a);
+    return `<button class="csc" data-ev="${esc(e.id)}" title="Obre la fitxa"><div class="csd"><b>${d0.getDate()}</b><span>${MES[d0.getMonth()].slice(0,3)}</span></div><div class="csb"><span class="csw ${cls}">${w}</span><span class="csn">${esc(e.name)}</span><span class="mut sm">${b!==a?fd(a)+' – '+fd(b):fd(a)}${e.days&&e.days[0]&&e.days[0].start?' · '+esc(e.days[0].start):''}</span><span class="mut sm">${esc([e.venue,e.city].filter(Boolean).join(' · '))}</span><span class="csm"><span class="pill">${esc(e.status)}</span>${e.sponsor?`<span class="pill">${esc(e.sponsor)}</span>`:''}<span class="sm">${f}/${ts.length} tasques</span>${o?`<span class="bad">${o} vençudes</span>`:''}</span></div></button>`}).join('');
+  return `<section class="cs${csOpen?' open':''}"><button class="csh" data-cs aria-expanded="${csOpen}"><span class="cst">Coming soon</span><span class="mut sm">Els ${evs.length} propers esdeveniments</span><span class="csx" aria-hidden="true">▾</span></button>${csOpen?`<div class="csg">${cards}</div>`:''}</section>`;
+}
 function vCal(){
   const t0=today();let title='',body='';
   if(cal.mode==='any'){
@@ -312,6 +341,7 @@ function vCal(){
   <div class="seg">${['any','mes','setmana'].map(x=>`<button data-mode="${x}" class="${cal.mode===x?'on':''}">${x==='any'?'Any':x==='mes'?'Mes':'Setmana'}</button>`).join('')}</div>
   <button data-nav="-1" aria-label="Anterior">‹</button><button data-nav="0">Avui</button><button data-nav="1" aria-label="Següent">›</button>
   <button class="p" data-new="ev">+ Esdeveniment</button></div>
+  ${cal.mode==='any'&&has?comingSoon():''}
   ${has?'':'<div class="empty" style="margin-bottom:16px"><h3>Encara no hi ha cap esdeveniment</h3><p class="mut">Crea el primer amb el botó «+ Esdeveniment». Apareixerà al calendari en els dies que duri.</p></div>'}
   ${body}`;
 }
@@ -468,6 +498,7 @@ function refreshPanel(){
 document.addEventListener('click',ev=>{
   if(ev.target.closest('a[data-gc]'))return;
   const b=ev.target.closest('button,[data-ev],[data-mo],[data-ea],[data-ew],[data-ec]');if(!b)return;const d=b.dataset;
+  if(d.cs!==undefined){csOpen=!csOpen;try{localStorage.setItem('csc',csOpen?'1':'0')}catch(e){}render();return}
   if(d.navt!==undefined){setNav(!document.body.classList.contains('navc'));return}
   if(d.xls!==undefined){exportXlsx();return}
   if(d.ev){openEvent(d.ev);return}
