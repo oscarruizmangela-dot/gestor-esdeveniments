@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestor d'esdeveniments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e2e4ea,#262b36);--soft:light-dark(#f3f5f9,#171b23);--pr:light-dark(#0b4f8a,#5aa2e6);--prs:light-dark(#e6eff8,#13263a);--red:light-dark(#c1121f,#ff5a63);--amb:light-dark(#c77700,#f0a930);--grn:light-dark(#1a8a4a,#43c07a);--gry:light-dark(#9aa0ab,#5d6472)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:6px 14px}
+button.p{background:var(--pr);border-color:var(--pr);color:#fff}button.d{color:var(--red)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%;min-height:42px}
+a{color:var(--pr)}
+.scroll{overflow-x:auto}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.g{background:var(--grn)}.a{background:var(--amb)}.r{background:var(--red)}.n{background:var(--gry)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.bad{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:4px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:500}
+tr.cl{cursor:pointer}tr.cl:hover{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--pr);color:#fff;padding:14px max(16px,3vw) 0}
+header .t{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,3.4vw,34px)}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;white-space:nowrap;opacity:.85}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+#st{font-size:13px;opacity:.9}
+main{padding:18px max(16px,3vw) 48px;max-width:1400px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:clamp(22px,3vw,30px);margin-right:auto;min-width:160px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button.on{background:var(--prs);color:var(--pr);font-weight:600}
+</style>
+<header>
+<div class="t"><h1>Gestor d'esdeveniments</h1><span id="st">Connectant…</span></div>
+<nav id="nav">
+<a href="#calendari" data-v="calendari">Calendari</a>
+<a href="#llistat" data-v="llistat">Llistat</a>
+<a href="#estoc" data-v="estoc">Estoc de marxandatge</a>
+<a href="#avisos" data-v="avisos">Avisos <span id="nb"></span></a>
+<a href="#configuracio" data-v="configuracio">Configuració</a>
+</nav>
+</header>
+
+<style>
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mo{border:1px solid var(--line);border-radius:12px;padding:12px}
+.mo h3{font-size:19px;cursor:pointer;margin-bottom:8px}.mo h3:hover{color:var(--pr)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:13px}
+.mg b{font-weight:500;color:var(--mut);font-size:12px}
+.mg span{padding:3px 0;border-radius:6px}
+.mg span.ev{background:var(--pr);color:#fff;font-weight:600}
+.mg span.td{outline:2px solid var(--red)}
+.mev{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.chip{display:flex;align-items:center;gap:6px;text-align:left;border:0;background:var(--prs);color:var(--ink);border-radius:6px;padding:4px 8px;min-height:30px;font-size:14px;width:100%}
+.chip.cx{text-decoration:line-through;opacity:.6}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.mn>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:110px;padding:4px;display:flex;flex-direction:column;gap:3px}
+.mn .hd{min-height:0;font-size:13px;color:var(--mut);text-align:center;padding:6px}
+.mn .o{background:var(--soft)}
+.mn .dn{border:0;background:none;min-height:28px;padding:2px 6px;align-self:flex-start;font-size:14px}
+.mn .td .dn{background:var(--red);color:#fff;border-radius:99px}
+@media(max-width:640px){.mn>div{min-height:70px}.mn .chip{font-size:12px;padding:2px 4px}.mn .chip .dot{display:none}}
+.wk{display:grid;gap:8px}
+.wd{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px}
+.wd.td{border-color:var(--red)}
+@media(max-width:600px){.wd{grid-template-columns:1fr}}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:32px;text-align:center}
+</style>
+<main id="main"><p class="mut">Carregant dades…</p></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;justify-content:center;align-items:flex-start;padding:4vh 12px;overflow-y:auto;z-index:20}
+.md{background:var(--bg);border-radius:14px;width:min(720px,100%);padding:20px;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+.md.w{width:min(1000px,100%)}
+.md h2{font-size:26px;margin-bottom:12px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.fg label.f{grid-column:1/-1}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 12px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+.tabs button.on{border-bottom-color:var(--pr);font-weight:600;color:var(--pr)}
+.eh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.desc{background:var(--soft);border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:6px 14px;margin:0}dt{color:var(--mut);font-size:14px}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+#tl{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#tl li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+#tl .h{cursor:grab;color:var(--mut);font-size:20px;padding:4px 6px;touch-action:none;user-select:none}
+#tl .tt{font-weight:600}
+#tl select{width:auto;min-height:38px}
+#tl .ta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){#tl li{grid-template-columns:auto auto minmax(0,1fr)}#tl .ta{grid-column:1/-1;justify-content:flex-start}}
+.sg{background:var(--prs)!important;opacity:.6}
+.al{border-left:4px solid var(--red);background:var(--soft);padding:8px 12px;border-radius:6px;margin:6px 0}
+.ok{border-left-color:var(--grn)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}.leg span{display:inline-flex;gap:6px;align-items:center}
+</style>
+<div id="ovs"></div>
+
+<script src="vendor/Sortable.min.js"></script>
+<script>
+{
+const COLS=['events','tasks','contacts','warehouses','articles','stock','reservations','movements','notices','config'];
+const S={};COLS.forEach(c=>S[c]={});
+let assets=null,dragging=false,ME=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ds(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const MES=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const DS=['Dl','Dt','Dc','Dj','Dv','Ds','Dg'];
+const DL=['dilluns','dimarts','dimecres','dijous','divendres','dissabte','diumenge'];
+const fd=s=>{if(!s)return'';const d=pd(s);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)+'. '+d.getFullYear()};
+const eur=n=>(n===''||n==null||isNaN(n))?'':Number(n).toLocaleString('ca-ES',{style:'currency',currency:'EUR'});
+const ESTATS=['previst','confirmat','en curs','finalitzat','cancel·lat'];
+const TEST=['pendent','en curs','feta'];
+const cfg=()=>Object.assign({X:7,Y:3,overdue:true,sponsors:[],sender:'',admins:''},S.config.main||{});
+const list=c=>Object.values(S[c]);
+
+/* ---------- emmagatzematge ---------- */
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined});if(r.status===401){showLogin();throw new Error('Cal iniciar sessió')}if(!r.ok){let e='Error '+r.status;try{e=(await r.json()).error||e}catch(x){}throw new Error(e)}return r.json()}
+async function put(c,o){if(!o.id)o.id=uid();S[c][o.id]=o;schedule();try{await api('PUT','/api/docs/'+c+'/'+encodeURIComponent(o.id),o)}catch(e){toast('No s\'ha pogut desar: '+e.message)}return o}
+async function del(c,id){delete S[c][id];schedule();try{await api('DELETE','/api/docs/'+c+'/'+encodeURIComponent(id))}catch(e){toast('No s\'ha pogut esborrar: '+e.message)}}
+let rq=0;function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(!dragging){render();refreshPanel()}})}
+
+/* ---------- càlculs ---------- */
+const evStart=e=>(e.days||[]).map(d=>d.date).filter(Boolean).sort()[0]||'';
+const evEnd=e=>(e.days||[]).map(d=>d.date).filter(Boolean).sort().slice(-1)[0]||'';
+const evTasks=id=>list('tasks').filter(t=>t.eventId===id).sort((a,b)=>(a.order??0)-(b.order??0));
+function light(t){if(t.status==='feta')return'n';if(!t.due)return'g';const n=diff(t.due,today());if(n<0)return'r';if(n<=cfg().X)return'a';return'g'}
+const LN={g:'A temps',a:'S\'acosta la data límit',r:'Vençuda',n:'Feta'};
+const overdue=id=>evTasks(id).filter(t=>light(t)==='r').length;
+const contact=id=>S.contacts[id];
+function eventsOn(d){return list('events').filter(e=>{const a=evStart(e),b=evEnd(e);return a&&a<=d&&d<=b}).sort((x,y)=>evStart(x).localeCompare(evStart(y)))}
+const activeRes=()=>list('reservations').filter(r=>!r.closed&&S.events[r.eventId]&&S.events[r.eventId].status!=='cancel·lat');
+const phys=(a,w)=>Number((S.stock[a+'_'+w]||{}).qty||0);
+const resv=(a,w)=>activeRes().filter(r=>r.article===a&&r.wh===w).reduce((s,r)=>s+Number(r.qty||0),0);
+function artTot(a){let p=0,r=0;list('warehouses').forEach(w=>{p+=phys(a,w.id);r+=resv(a,w.id)});return{p,r,d:p-r}}
+function stockAlerts(){const out=[];list('articles').forEach(a=>{list('warehouses').forEach(w=>{const r=resv(a.id,w.id),p=phys(a.id,w.id);if(r>p)out.push({k:'over',a,w,msg:`${a.name}: la reserva a ${w.name} (${r}) supera l'estoc físic (${p}). Falten ${r-p} unitats.`})});const t=artTot(a.id);if(Number(a.safety||0)>0&&t.d<Number(a.safety))out.push({k:'safe',a,msg:`${a.name}: el disponible total (${t.d}) és per sota de l'estoc de seguretat (${a.safety}).`})});return out}
+function taskNotices(){const c=cfg(),t0=today(),out=[];list('tasks').forEach(t=>{if(t.status==='feta'||!S.events[t.eventId]||!t.due)return;const n=diff(t.due,t0);if(n>=0&&n<=c.Y&&!t.sentDue)out.push({t,k:'due'});if(n<0&&c.overdue&&!t.sentOver)out.push({t,k:'over'})});return out}
+
+/* ---------- navegació ---------- */
+const VIEWS=['calendari','llistat','estoc','avisos','configuracio'];
+let view='calendari';
+const cal={mode:'any',y:new Date().getFullYear(),m:new Date().getMonth(),w:null};
+let listY=new Date().getFullYear(),stTab='articles';
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'calendari';render()}
+window.addEventListener('hashchange',route);
+
+function render(){
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  const n=stockAlerts().length+taskNotices().length+list('notices').filter(x=>!x.sent).length;
+  $('#nb').innerHTML=n?`<span class="bad">${n}</span>`:'';
+  const m=$('#main');
+  m.innerHTML=({calendari:vCal,llistat:vList,estoc:vStock,avisos:vAv,configuracio:vCfg})[view]();if(view==='configuracio')fillUsers();
+}
+
+/* ---------- calendari ---------- */
+function chip(e){const o=overdue(e.id);return `<button class="chip${e.status==='cancel·lat'?' cx':''}" data-ev="${esc(e.id)}">${o?'<span class="dot r" title="Té tasques vençudes"></span>':''}<span class="nm">${esc(e.name)}</span></button>`}
+function monStart(s){const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ds(d)}
+function vCal(){
+  const t0=today();let title='',body='';
+  if(cal.mode==='any'){
+    title=cal.y;
+    body='<div class="yr">'+MES.map((mn,mi)=>{
+      const first=new Date(cal.y,mi,1),off=(first.getDay()+6)%7,nd=new Date(cal.y,mi+1,0).getDate();
+      let g=['L','M','X','J','V','S','G'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off);
+      for(let d=1;d<=nd;d++){const s=cal.y+'-'+pad(mi+1)+'-'+pad(d);const has=eventsOn(s).some(e=>e.status!=='cancel·lat');g+=`<span class="${has?'ev':''} ${s===t0?'td':''}">${d}</span>`}
+      const a=cal.y+'-'+pad(mi+1)+'-01',b=cal.y+'-'+pad(mi+1)+'-'+pad(nd);
+      const evs=list('events').filter(e=>evStart(e)&&evStart(e)<=b&&evEnd(e)>=a).sort((x,y)=>evStart(x).localeCompare(evStart(y)));
+      return `<div class="mo"><h3 data-mo="${mi}">${mn[0].toUpperCase()+mn.slice(1)}</h3><div class="mg">${g}</div><div class="mev">${evs.map(chip).join('')}</div></div>`}).join('')+'</div>';
+  }else if(cal.mode==='mes'){
+    title=MES[cal.m][0].toUpperCase()+MES[cal.m].slice(1)+' '+cal.y;
+    const st=monStart(cal.y+'-'+pad(cal.m+1)+'-01');
+    let c=DS.map(x=>`<div class="hd">${x}</div>`).join('');
+    for(let i=0;i<42;i++){const s=addD(st,i),d=pd(s);if(i>=35&&d.getMonth()!==cal.m)break;c+=`<div class="${d.getMonth()!==cal.m?'o':''} ${s===t0?'td':''}"><button class="dn" data-wk="${s}" aria-label="Setmana del ${fd(s)}">${d.getDate()}</button>${eventsOn(s).map(chip).join('')}</div>`}
+    body=`<div class="mn">${c}</div>`;
+  }else{
+    const st=cal.w||monStart(t0);cal.w=st;
+    title='Setmana del '+fd(st);
+    body='<div class="wk">'+[0,1,2,3,4,5,6].map(i=>{const s=addD(st,i);const evs=eventsOn(s);
+      return `<div class="wd ${s===t0?'td':''}"><div><b>${DL[i]}</b><div class="mut sm">${fd(s)}</div></div><div style="display:grid;gap:6px">${evs.length?evs.map(e=>{const dd=(e.days||[]).find(x=>x.date===s)||{};return `<div style="display:flex;gap:10px;align-items:center"><span class="mut sm" style="width:95px;flex:none">${esc(dd.start||'')}${dd.end?'–'+esc(dd.end):''}</span>${chip(e)}</div>`}).join(''):'<span class="mut sm">Sense esdeveniments</span>'}</div></div>`}).join('')+'</div>';
+  }
+  const has=list('events').length;
+  return `<div class="bar"><h2>${title}</h2>
+  <div class="seg">${['any','mes','setmana'].map(x=>`<button data-mode="${x}" class="${cal.mode===x?'on':''}">${x==='any'?'Any':x==='mes'?'Mes':'Setmana'}</button>`).join('')}</div>
+  <button data-nav="-1" aria-label="Anterior">‹</button><button data-nav="0">Avui</button><button data-nav="1" aria-label="Següent">›</button>
+  <button class="p" data-new="ev">+ Esdeveniment</button></div>
+  ${has?'':'<div class="empty" style="margin-bottom:16px"><h3>Encara no hi ha cap esdeveniment</h3><p class="mut">Crea el primer amb el botó «+ Esdeveniment». Apareixerà al calendari en els dies que duri.</p></div>'}
+  ${body}`;
+}
+
+/* ---------- llistat ---------- */
+function vList(){
+  const evs=list('events').filter(e=>{const a=evStart(e),b=evEnd(e);return a&&(a.slice(0,4)<=String(listY)&&b.slice(0,4)>=String(listY))}).sort((x,y)=>evStart(x).localeCompare(evStart(y)));
+  return `<div class="bar"><h2>Esdeveniments ${listY}</h2><button data-ly="-1" aria-label="Any anterior">‹ ${listY-1}</button><button data-ly="1" aria-label="Any següent">${listY+1} ›</button><button class="p" data-new="ev">+ Esdeveniment</button></div>
+  ${evs.length?`<table class="stack"><thead><tr><th>Esdeveniment</th><th>Dates</th><th>Estat</th><th>Patrocini</th><th>Tasques</th></tr></thead><tbody>${evs.map(e=>{const ts=evTasks(e.id),f=ts.filter(t=>t.status==='feta').length,o=overdue(e.id);
+    return `<tr class="cl" data-ev="${esc(e.id)}"><td><b>${esc(e.name)}</b><div class="mut sm">${esc([e.venue,e.city].filter(Boolean).join(' · '))}</div></td><td>${fd(evStart(e))}${evEnd(e)!==evStart(e)?' – '+fd(evEnd(e)):''}</td><td><span class="pill">${esc(e.status)}</span></td><td>${esc(e.sponsor||'')}</td><td>${f}/${ts.length} fetes ${o?`<span class="bad">${o} vençudes</span>`:''}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><p class="mut">No hi ha esdeveniments el ${listY}.</p></div>`}`;
+}
+
+/* ---------- modals ---------- */
+function modal(html,wide){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md${wide?' w':''}" role="dialog" aria-modal="true">${html}</div>`;$('#ovs').appendChild(o);o.addEventListener('click',e=>{if(e.target===o)close(o)});const f=o.querySelector('input,select,textarea');if(f)setTimeout(()=>f.focus(),30);return o}
+function close(o){if(o.dataset.lock)return;o.remove();if(o===panel){panel=null;curEv=null}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=[...document.querySelectorAll('.ov')].pop();if(l)close(l)}});
+function ask(msg,ok){const o=modal(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="acts"><button data-x>Cancel·la</button><button class="p d" data-y style="background:var(--red);border-color:var(--red)">Sí, continua</button></div>`);o.querySelector('[data-x]').onclick=()=>close(o);o.querySelector('[data-y]').onclick=()=>{close(o);ok()}}
+function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#10131a;color:#fff;padding:10px 16px;border-radius:8px;z-index:50;max-width:90vw';document.body.appendChild(t);setTimeout(()=>t.remove(),4000)}
+const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`).join('');
+const fv=(o,id)=>o.querySelector('#'+id).value.trim();
+
+/* ---------- formulari d'esdeveniment ---------- */
+function dayRow(d){return `<div class="dr" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px"><input type="date" class="dd" value="${esc(d.date||'')}" aria-label="Data"><input type="time" class="ds" value="${esc(d.start||'')}" aria-label="Hora d'inici"><input type="time" class="de" value="${esc(d.end||'')}" aria-label="Hora de fi"><button type="button" class="d" data-rm aria-label="Treu el dia">×</button></div>`}
+function evForm(e){
+  e=e||{status:'previst',days:[{date:today()}]};const c=cfg();
+  const sp=[['','—'],...c.sponsors.map(s=>[s,s])];if(e.sponsor&&!c.sponsors.includes(e.sponsor))sp.push([e.sponsor,e.sponsor]);
+  const o=modal(`<h2>${e.id?'Edita l\'esdeveniment':'Nou esdeveniment'}</h2><form id="ef"><div class="fg">
+  <label class="f">Nom *<input id="e_name" required value="${esc(e.name||'')}"></label>
+  <label class="f">Descripció base<textarea id="e_desc" rows="3">${esc(e.desc||'')}</textarea></label>
+  <label>Estat *<select id="e_status">${opt(ESTATS.map(x=>[x,x]),e.status)}</select></label>
+  <label>Tipologia de patrocini<select id="e_sponsor">${opt(sp,e.sponsor)}</select></label>
+  <label>Preu (€, sense IVA)<input id="e_price" type="number" step="0.01" min="0" value="${esc(e.price??'')}"></label>
+  <label>Invitacions<input id="e_inv" type="number" min="0" step="1" value="${esc(e.inv??'')}"></label>
+  <label>Amplada de l'estand (m)<input id="e_sw" type="number" step="0.1" min="0" value="${esc(e.sw??'')}"></label>
+  <label>Fondària de l'estand (m)<input id="e_sd" type="number" step="0.1" min="0" value="${esc(e.sd??'')}"></label>
+  <label class="f">Dies i horaris * <span class="sm">(data · inici · fi)</span><div id="days">${(e.days||[]).map(dayRow).join('')}</div><button type="button" id="addday" style="align-self:flex-start">+ Afegeix un dia</button></label>
+  <label>Recinte o ubicació<input id="e_venue" value="${esc(e.venue||'')}"></label>
+  <label>Ciutat i país<input id="e_city" value="${esc(e.city||'')}"></label>
+  <label>Organitzador<input id="e_org" value="${esc(e.org||'')}"></label>
+  <label>Contacte de l'organitzador<input id="e_orgc" value="${esc(e.orgc||'')}" placeholder="Nom, correu, telèfon"></label>
+  <label>Número o posició de l'estand<input id="e_stno" value="${esc(e.stno||'')}"></label>
+  <label>Web<input id="e_web" type="url" value="${esc(e.web||'')}" placeholder="https://"></label>
+  <label>Muntatge<input id="e_su" type="datetime-local" value="${esc(e.su||'')}"></label>
+  <label>Desmuntatge<input id="e_td" type="datetime-local" value="${esc(e.td||'')}"></label>
+  <label class="f">Observacions<textarea id="e_notes" rows="2">${esc(e.notes||'')}</textarea></label>
+  </div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`,true);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.querySelector('#addday').onclick=()=>{const rows=o.querySelectorAll('.dd');const last=rows.length?rows[rows.length-1].value:'';o.querySelector('#days').insertAdjacentHTML('beforeend',dayRow({date:last?addD(last,1):today()}))};
+  o.querySelector('#days').onclick=ev=>{if(ev.target.matches('[data-rm]'))ev.target.closest('.dr').remove()};
+  o.querySelector('#ef').onsubmit=async ev=>{ev.preventDefault();
+    const days=[...o.querySelectorAll('.dr')].map(r=>({date:r.querySelector('.dd').value,start:r.querySelector('.ds').value,end:r.querySelector('.de').value})).filter(d=>d.date).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!days.length){toast('Cal com a mínim un dia amb data.');return}
+    const n={...e,name:fv(o,'e_name'),desc:fv(o,'e_desc'),status:fv(o,'e_status'),sponsor:fv(o,'e_sponsor'),price:fv(o,'e_price'),inv:fv(o,'e_inv'),sw:fv(o,'e_sw'),sd:fv(o,'e_sd'),days,venue:fv(o,'e_venue'),city:fv(o,'e_city'),org:fv(o,'e_org'),orgc:fv(o,'e_orgc'),stno:fv(o,'e_stno'),web:fv(o,'e_web'),su:fv(o,'e_su'),td:fv(o,'e_td'),notes:fv(o,'e_notes'),docs:e.docs||[]};
+    const r=await put('events',n);close(o);if(!e.id)openEvent(r.id)};
+}
+
+/* ---------- fitxa d'esdeveniment ---------- */
+let panel=null,curEv=null,evTab='tasques',sortable=null;
+function openEvent(id){if(panel)close(panel);curEv=id;panel=modal('<div id="pb"></div>',true);refreshPanel()}
+function refreshPanel(){
+  if(!panel||!curEv)return;const e=S.events[curEv];if(!e){close(panel);return}
+  const pb=panel.querySelector('#pb');const area=(Number(e.sw)||0)*(Number(e.sd)||0);
+  const ts=evTasks(e.id),o=overdue(e.id);
+  const rows=[['Dates',(e.days||[]).map(d=>`${fd(d.date)}${d.start?' · '+esc(d.start):''}${d.end?'–'+esc(d.end):''}`).join('<br>')],['Tipologia de patrocini',esc(e.sponsor)],['Preu',e.price!==''&&e.price!=null?eur(e.price)+' <span class="mut sm">IVA no inclòs</span>':''],['Estand',(e.sw||e.sd)?`${esc(e.sw)} × ${esc(e.sd)} m${area?` (${area.toLocaleString('ca-ES')} m²)`:''}`:''],['Número d\'estand',esc(e.stno)],['Invitacions',esc(e.inv)],['Recinte',esc(e.venue)],['Ciutat i país',esc(e.city)],['Organitzador',esc(e.org)],['Contacte organitzador',esc(e.orgc)],['Muntatge',esc((e.su||'').replace('T',' '))],['Desmuntatge',esc((e.td||'').replace('T',' '))],['Web',/^https:\/\//.test(e.web||'')?`<a href="${esc(e.web)}" target="_blank" rel="noopener">${esc(e.web)}</a>`:esc(e.web)],['Observacions',esc(e.notes)]].filter(r=>r[1]);
+  const res=list('reservations').filter(r=>r.eventId===e.id);
+  const tabs=[['tasques',`Tasques (${ts.length})${o?` <span class="bad">${o}</span>`:''}`],['dades','Dades'],['docs',`Documentació (${(e.docs||[]).length})`],['merch',`Marxandatge (${res.length})`]];
+  let body='';
+  if(evTab==='dades')body=`<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+  if(evTab==='tasques')body=`<div class="bar" style="margin:0 0 6px"><span class="leg"><span><i class="dot g"></i>A temps</span><span><i class="dot a"></i>Falten ${cfg().X} dies o menys</span><span><i class="dot r"></i>Vençuda</span><span><i class="dot n"></i>Feta</span></span><button class="p" data-nt style="margin-left:auto">+ Tasca</button></div>
+    ${ts.length?`<p class="mut sm" style="margin:0 0 6px">Arrossega <b>⠿</b> per canviar l'ordre.</p><ul id="tl">${ts.map(t=>{const c=contact(t.owner);const l=light(t);return `<li data-id="${esc(t.id)}"><span class="h" aria-label="Arrossega per reordenar">⠿</span><span class="dot ${l}" title="${LN[l]}"></span><div><div class="tt" style="${t.status==='feta'?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</div><div class="mut sm">${c?esc(c.name):'Sense responsable'} · límit ${fd(t.due)}${l==='r'?` · <b style="color:var(--red)">vençuda fa ${-diff(t.due,today())} dies</b>`:''}</div>${t.desc?`<div class="sm">${esc(t.desc)}</div>`:''}</div><div class="ta"><select data-ts="${esc(t.id)}" aria-label="Estat">${opt(TEST.map(x=>[x,x]),t.status)}</select><button data-et="${esc(t.id)}">Edita</button><button class="d" data-dt="${esc(t.id)}" aria-label="Esborra la tasca">×</button></div></li>`}).join('')}</ul>`:'<div class="empty"><p class="mut">Encara no hi ha tasques. Afegeix-ne amb «+ Tasca».</p></div>'}`;
+  if(evTab==='docs')body=`<div class="bar" style="margin:0 0 8px"><label class="sm mut" style="margin-right:auto">Fitxers de qualsevol tipus (fins a 15 MB) i enllaços (Drive, SharePoint…)</label>${assets?'<label class="pill" style="cursor:pointer;padding:9px 14px">Puja un fitxer<input type="file" id="up" hidden></label>':''}<button data-nl>+ Enllaç</button></div>
+    
+    ${(e.docs||[]).length?`<table class="stack"><thead><tr><th>Document</th><th>Tipus</th><th>Afegit</th><th></th></tr></thead><tbody>${e.docs.map((d,i)=>{const u=d.type==='file'?'/files/'+encodeURIComponent(d.asset):d.url;const okU=d.type==='file'||/^https:\/\//.test(u||'');return `<tr><td>${okU?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)+' <span class="mut sm">'+esc(u)+'</span>'}</td><td>${d.type==='file'?'Fitxer'+(d.size?` · ${Math.ceil(d.size/1024)} kB`:''):'Enllaç'}</td><td class="sm">${esc(d.at||'')}</td><td><button class="d" data-dd="${i}" aria-label="Treu el document">×</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty"><p class="mut">Sense documentació.</p></div>'}`;
+  if(evTab==='merch'){const open=res.filter(r=>!r.closed),done=res.filter(r=>r.closed);const cx=e.status==='cancel·lat';
+    body=`${cx?'<div class="al ok">Esdeveniment cancel·lat: les reserves no compten com a estoc reservat.</div>':''}
+    <div class="bar" style="margin:0 0 8px"><span class="mut sm" style="margin-right:auto">La reserva no mou l'estoc físic: només el resta del disponible.</span>${!e.merchClosed&&!cx?'<button class="p" data-nr>+ Reserva</button>':''}${e.status==='finalitzat'&&open.length&&!e.merchClosed?'<button data-close>Tanca el marxandatge</button>':''}</div>
+    ${e.status!=='finalitzat'&&open.length&&!cx?'<p class="mut sm">Quan l\'esdeveniment estigui «finalitzat» podràs tancar el marxandatge i registrar-ne el retorn.</p>':''}
+    ${open.length?`<table class="stack"><thead><tr><th>Article</th><th>Magatzem</th><th>Reservat</th><th>Físic al magatzem</th><th></th></tr></thead><tbody>${open.map(r=>{const a=S.articles[r.article],w=S.warehouses[r.wh];const p=phys(r.article,r.wh),tr=resv(r.article,r.wh);return `<tr><td>${esc(a?a.name:'?')}</td><td>${esc(w?w.name:'?')}</td><td>${esc(r.qty)}</td><td>${p}${tr>p&&!cx?` <span class="bad">falten ${tr-p}</span>`:''}</td><td style="white-space:nowrap"><button data-er="${esc(r.id)}">Edita</button> <button class="d" data-dr="${esc(r.id)}" aria-label="Esborra la reserva">×</button></td></tr>`}).join('')}</tbody></table>`:(done.length?'':'<div class="empty"><p class="mut">No hi ha marxandatge reservat.</p></div>')}
+    ${done.length?`<h3 style="font-size:19px;margin:16px 0 6px">Tancat</h3><table class="stack"><thead><tr><th>Article</th><th>Sortit de</th><th>Sortit</th><th>Retornat</th><th>Consum net</th></tr></thead><tbody>${done.map(r=>{const a=S.articles[r.article],w=S.warehouses[r.wh];const rt=(r.returns||[]).reduce((s,x)=>s+Number(x.qty||0),0);return `<tr><td>${esc(a?a.name:'?')}</td><td>${esc(w?w.name:'?')}</td><td>${esc(r.out)}</td><td>${rt}${(r.returns||[]).length?' <span class="mut sm">('+r.returns.map(x=>esc(x.qty)+' → '+esc((S.warehouses[x.wh]||{}).name||'?')).join(', ')+')</span>':''}</td><td>${Number(r.out||0)-rt}</td></tr>`}).join('')}</tbody></table>`:''}`}
+  pb.innerHTML=`<div class="eh"><div><h2 style="margin:0">${esc(e.name)}</h2><div class="mut">${fd(evStart(e))}${evEnd(e)!==evStart(e)?' – '+fd(evEnd(e)):''}${e.venue?' · '+esc(e.venue):''} <span class="pill">${esc(e.status)}</span></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button data-ee>Edita</button><button class="d" data-de>Esborra</button><button data-cl aria-label="Tanca">Tanca ✕</button></div></div>
+  ${e.desc?`<div class="desc">${esc(e.desc)}</div>`:''}
+  <div class="tabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${evTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${body}`;
+  const tl=pb.querySelector('#tl');
+  if(tl&&window.Sortable){sortable=Sortable.create(tl,{handle:'.h',animation:150,ghostClass:'sg',delayOnTouchOnly:false,onStart:()=>{dragging=true},onEnd:async()=>{const ids=[...tl.children].map(li=>li.dataset.id);dragging=false;for(let i=0;i<ids.length;i++){const t=S.tasks[ids[i]];if(t&&t.order!==i)await put('tasks',{...t,order:i})}schedule()}})}
+  const up=pb.querySelector('#up');if(up)up.onchange=async()=>{const f=up.files[0];if(!f)return;toast('Pujant '+f.name+'…');try{const r=await assets.upload(f);const ev=S.events[curEv];await put('events',{...ev,docs:[...(ev.docs||[]),{type:'file',title:f.name,asset:r.id,size:r.sizeBytes,at:today()}]});toast('Fitxer pujat')}catch(err){toast(err.message||'No s\'ha pogut pujar el fitxer')}};
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button,[data-ev],[data-mo],[data-ea],[data-ew],[data-ec]');if(!b)return;const d=b.dataset;
+  if(d.ev){openEvent(d.ev);return}
+  if(d.mo!==undefined){cal.mode='mes';cal.m=Number(d.mo);render();return}
+  if(d.mode){const pv=cal.mode;cal.mode=d.mode;if(d.mode==='setmana')cal.w=monStart(pv==='mes'?cal.y+'-'+pad(cal.m+1)+'-01':pv==='any'&&cal.y!==new Date().getFullYear()?cal.y+'-01-01':today());render();return}
+  if(d.wk){cal.mode='setmana';cal.w=monStart(d.wk);render();return}
+  if(d.nav!==undefined){const n=Number(d.nav);if(n===0){const t=new Date();cal.y=t.getFullYear();cal.m=t.getMonth();cal.w=monStart(today())}else if(cal.mode==='any')cal.y+=n;else if(cal.mode==='mes'){cal.m+=n;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}}else{cal.w=addD(cal.w,7*n);const w=pd(cal.w);cal.y=w.getFullYear();cal.m=w.getMonth()}render();return}
+  if(d.ly){listY+=Number(d.ly);render();return}
+  if(d.new==='ev'){evForm();return}
+  if(d.tab){evTab=d.tab;refreshPanel();return}
+  if(d.cl!==undefined){close(panel);return}
+  if(d.ee!==undefined){evForm(S.events[curEv]);return}
+  if(d.de!==undefined){const e=S.events[curEv];ask(`S'esborrarà «${e.name}» amb les seves tasques i reserves. No es pot desfer.`,async()=>{const id=e.id;close(panel);for(const t of list('tasks').filter(t=>t.eventId===id))await del('tasks',t.id);for(const r of list('reservations').filter(r=>r.eventId===id&&!r.closed))await del('reservations',r.id);await del('events',id)});return}
+  if(d.nt!==undefined){taskForm({eventId:curEv});return}
+  if(d.et){taskForm(S.tasks[d.et]);return}
+  if(d.dt){const t=S.tasks[d.dt];ask(`S'esborrarà la tasca «${t.title}».`,()=>del('tasks',t.id));return}
+  if(d.nl!==undefined){linkForm();return}
+  if(d.dd!==undefined){const e=S.events[curEv];const i=Number(d.dd);ask(`Es traurà «${e.docs[i].title}» de l'esdeveniment.`,async()=>{const doc=e.docs[i];const docs=e.docs.filter((_,j)=>j!==i);await put('events',{...e,docs});if(doc.type==='file'&&assets){try{await assets.delete(doc.asset)}catch(x){}}});return}
+  if(d.nr!==undefined){resForm({eventId:curEv});return}
+  if(d.er){resForm(S.reservations[d.er]);return}
+  if(d.dr){ask('S\'esborrarà aquesta reserva.',()=>del('reservations',d.dr));return}
+  if(d.close!==undefined){closeForm(curEv);return}
+  if(d.st){stTab=d.st;render();return}
+  if(d.na!==undefined){artForm();return}
+  if(d.ea){artView(d.ea);return}
+  if(d.nw!==undefined){whForm();return}
+  if(d.ew){whForm(S.warehouses[d.ew]);return}
+  if(d.nm){movForm(d.nm);return}
+  if(d.nc!==undefined){conForm();return}
+  if(d.ec){conForm(S.contacts[d.ec]);return}
+  if(d.sent){markSent(d.sent);return}
+  if(d.nu!==undefined){userForm();return}
+  if(d.du){ask(`Es traurà l'accés de ${d.du}.`,async()=>{try{await api('DELETE','/api/users/'+encodeURIComponent(d.du));fillUsers()}catch(e){toast(e.message)}});return}
+  if(d.logout!==undefined){fetch('/api/logout',{method:'POST'}).then(()=>location.reload());return}
+});
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.dataset.ts){const k=S.tasks[t.dataset.ts];if(k)await put('tasks',{...k,status:t.value})}});
+
+/* ---------- tasques ---------- */
+function taskForm(t){
+  const cs=list('contacts').sort((a,b)=>a.name.localeCompare(b.name));
+  const o=modal(`<h2>${t.id?'Edita la tasca':'Nova tasca'}</h2><form id="tf"><div class="fg">
+  <label class="f">Títol *<input id="t_title" required value="${esc(t.title||'')}"></label>
+  <label class="f">Descripció<textarea id="t_desc" rows="2">${esc(t.desc||'')}</textarea></label>
+  <label>Responsable *<select id="t_owner" required>${opt([['','Tria un contacte'],...cs.map(c=>[c.id,c.name])],t.owner)}</select></label>
+  <label>Data límit *<input id="t_due" type="date" required value="${esc(t.due||'')}"></label>
+  <label>Estat<select id="t_status">${opt(TEST.map(x=>[x,x]),t.status||'pendent')}</select></label>
+  </div>${cs.length?'':'<p class="al">Encara no hi ha contactes. Crea\'n a Configuració › Contactes.</p>'}
+  <div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.querySelector('#tf').onsubmit=async ev=>{ev.preventDefault();const owner=fv(o,'t_owner');
+    const n={...t,title:fv(o,'t_title'),desc:fv(o,'t_desc'),owner,due:fv(o,'t_due'),status:fv(o,'t_status')};
+    if(!t.id)n.order=evTasks(t.eventId).length;
+    if(n.due!==t.due){n.sentDue=false;n.sentOver=false}
+    const r=await put('tasks',n);close(o);
+    if(owner&&owner!==t.owner){const c=contact(owner),e=S.events[r.eventId];await put('notices',{kind:'assign',task:r.id,to:c?c.email:'',name:c?c.name:'',subject:`Nova tasca assignada: ${r.title}`,body:`Hola ${c?c.name:''},\n\nT'han assignat una tasca de l'esdeveniment «${e?e.name:''}».\n\nTasca: ${r.title}\nData límit: ${fd(r.due)}\nEstat: ${r.status}\n${r.desc?'\n'+r.desc+'\n':''}`,at:today(),sent:false})}};
+}
+
+/* ---------- documents ---------- */
+function linkForm(){const o=modal(`<h2>Nou enllaç</h2><form id="lf"><div class="fg"><label class="f">Títol *<input id="l_t" required></label><label class="f">URL *<input id="l_u" type="url" required placeholder="https://"></label></div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.querySelector('#lf').onsubmit=async ev=>{ev.preventDefault();const u=fv(o,'l_u');if(!/^https:\/\//.test(u)){toast('L\'enllaç ha de començar per https://');return}const e=S.events[curEv];await put('events',{...e,docs:[...(e.docs||[]),{type:'link',title:fv(o,'l_t'),url:u,at:today()}]});close(o)}}
+
+/* ---------- reserves ---------- */
+function resForm(r){
+  const as=list('articles').sort((a,b)=>a.name.localeCompare(b.name)),ws=list('warehouses').sort((a,b)=>a.name.localeCompare(b.name));
+  if(!as.length||!ws.length){toast('Primer cal crear articles i magatzems a l\'apartat Estoc.');return}
+  const o=modal(`<h2>${r.id?'Edita la reserva':'Nova reserva'}</h2><form id="rf"><div class="fg">
+  <label>Article *<select id="r_a" required>${opt([['','Tria…'],...as.map(a=>[a.id,a.name])],r.article)}</select></label>
+  <label>Magatzem d'origen *<select id="r_w" required>${opt([['','Tria…'],...ws.map(w=>[w.id,w.name])],r.wh)}</select></label>
+  <label>Quantitat *<input id="r_q" type="number" min="1" step="1" required value="${esc(r.qty||'')}"></label>
+  </div><div id="r_i" class="sm mut" style="margin-top:10px"></div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  const info=()=>{const a=fv(o,'r_a'),w=fv(o,'r_w'),q=Number(fv(o,'r_q')||0);if(!a||!w){o.querySelector('#r_i').textContent='';return}const p=phys(a,w),rv=resv(a,w)-(r.id&&r.article===a&&r.wh===w?Number(r.qty):0),dsp=p-rv;o.querySelector('#r_i').innerHTML=`Físic ${p} · ja reservat ${rv} · disponible ${dsp}${q>dsp?` <b style="color:var(--red)">· Aquesta reserva supera el disponible en ${q-dsp}. Es desarà amb alerta.</b>`:''}`};
+  ['r_a','r_w','r_q'].forEach(i=>o.querySelector('#'+i).addEventListener('input',info));info();
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.querySelector('#rf').onsubmit=async ev=>{ev.preventDefault();await put('reservations',{...r,article:fv(o,'r_a'),wh:fv(o,'r_w'),qty:Number(fv(o,'r_q')),closed:false});close(o)};
+}
+function retRow(wh,q){const ws=list('warehouses');return `<div class="rr" style="display:flex;gap:6px;margin-top:4px"><input type="number" min="0" step="1" class="rq" value="${esc(q)}" aria-label="Quantitat retornada" style="max-width:110px"><select class="rw" aria-label="Magatzem de destí">${opt(ws.map(w=>[w.id,w.name]),wh)}</select><button type="button" class="d" data-rmr aria-label="Treu">×</button></div>`}
+function closeForm(eid){
+  const res=list('reservations').filter(r=>r.eventId===eid&&!r.closed);
+  const o=modal(`<h2>Tanca el marxandatge</h2><p class="mut">Per a cada article, indica què va sortir realment i què torna. El retorn pot entrar a un magatzem diferent i es pot repartir.</p><form id="cf">${res.map(r=>{const a=S.articles[r.article],w=S.warehouses[r.wh];return `<div class="mo" data-r="${esc(r.id)}" style="margin-bottom:10px"><b>${esc(a?a.name:'?')}</b> <span class="mut sm">· reservat ${esc(r.qty)} de ${esc(w?w.name:'?')}</span><div class="fg" style="margin-top:8px"><label>Ha sortit<input type="number" min="0" step="1" class="co" value="${esc(r.qty)}"></label><label class="f">Torna (quantitat · magatzem)<div class="rl">${retRow(r.wh,0)}</div><button type="button" data-addr style="align-self:flex-start;margin-top:4px">+ Reparteix en un altre magatzem</button></label></div></div>`}).join('')}
+  <div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Tanca i actualitza l'estoc</button></div></form>`,true);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.addEventListener('click',ev=>{if(ev.target.matches('[data-addr]'))ev.target.previousElementSibling.insertAdjacentHTML('beforeend',retRow('',0));if(ev.target.matches('[data-rmr]'))ev.target.closest('.rr').remove()});
+  o.querySelector('#cf').onsubmit=async ev=>{ev.preventDefault();
+    const plan=[...o.querySelectorAll('[data-r]')].map(b=>({r:S.reservations[b.dataset.r],out:Number(b.querySelector('.co').value||0),rets:[...b.querySelectorAll('.rr')].map(x=>({qty:Number(x.querySelector('.rq').value||0),wh:x.querySelector('.rw').value})).filter(x=>x.qty>0&&x.wh)}));
+    for(const p of plan){const rt=p.rets.reduce((s,x)=>s+x.qty,0);if(rt>p.out){toast('No pot tornar més del que ha sortit ('+((S.articles[p.r.article]||{}).name||'')+').');return}}
+    close(o);const e=S.events[eid];
+    for(const p of plan){const r=p.r;const k=r.article+'_'+r.wh;
+      await put('stock',{id:k,article:r.article,wh:r.wh,qty:phys(r.article,r.wh)-p.out});
+      await put('movements',{at:today(),type:'Sortida esdeveniment',article:r.article,from:r.wh,qty:p.out,eventId:eid});
+      for(const x of p.rets){const k2=r.article+'_'+x.wh;await put('stock',{id:k2,article:r.article,wh:x.wh,qty:phys(r.article,x.wh)+x.qty});await put('movements',{at:today(),type:'Retorn esdeveniment',article:r.article,to:x.wh,qty:x.qty,eventId:eid})}
+      await put('reservations',{...r,closed:true,out:p.out,returns:p.rets})}
+    await put('events',{...e,merchClosed:true});toast('Marxandatge tancat i estoc actualitzat')};
+}
+
+/* ---------- estoc ---------- */
+function vStock(){
+  const ws=list('warehouses').sort((a,b)=>a.name.localeCompare(b.name)),as=list('articles').sort((a,b)=>a.name.localeCompare(b.name)),al=stockAlerts();
+  const tb=[['articles','Articles'],['magatzems','Magatzems'],['moviments','Moviments'],['alertes',`Alertes${al.length?` <span class="bad">${al.length}</span>`:''}`]];
+  let b='';
+  if(stTab==='articles')b=`<div class="bar"><span style="margin-right:auto" class="mut sm">Disponible = físic − reservat per esdeveniments oberts</span><button data-nm="Entrada">+ Entrada</button><button data-nm="Traspàs">Traspàs</button><button data-nm="Ajust">Ajust d'inventari</button><button class="p" data-na>+ Article</button></div>
+    ${!ws.length?'<p class="al">Crea primer un magatzem a la pestanya Magatzems.</p>':''}
+    ${as.length?`<table class="stack"><thead><tr><th>Article</th><th>Físic</th><th>Reservat</th><th>Disponible</th><th>Seguretat</th></tr></thead><tbody>${as.map(a=>{const t=artTot(a.id);const low=Number(a.safety||0)>0&&t.d<Number(a.safety);return `<tr class="cl" data-ea="${esc(a.id)}" tabindex="0"><td><b>${esc(a.name)}</b>${a.ref?` <span class="mut sm">${esc(a.ref)}</span>`:''}</td><td>${t.p}</td><td>${t.r}</td><td><b style="color:${t.d<0||low?'var(--red)':'inherit'}">${t.d}</b></td><td>${esc(a.safety||0)}${low?' <span class="bad">per sota</span>':''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty"><p class="mut">Encara no hi ha articles de marxandatge.</p></div>'}`;
+  if(stTab==='magatzems')b=`<div class="bar"><span style="margin-right:auto"></span><button class="p" data-nw>+ Magatzem</button></div>${ws.length?`<table class="stack"><thead><tr><th>Magatzem</th><th>Adreça</th><th>Referència</th><th>Unitats</th></tr></thead><tbody>${ws.map(w=>`<tr class="cl" data-ew="${esc(w.id)}"><td><b>${esc(w.name)}</b></td><td>${esc(w.addr)}</td><td>${esc(w.ref)}</td><td>${as.reduce((s,a)=>s+phys(a.id,w.id),0)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><p class="mut">Encara no hi ha magatzems.</p></div>'}`;
+  if(stTab==='moviments'){const mv=list('movements').sort((a,b)=>(b.at+(b.ts||'')).localeCompare(a.at+(a.ts||''))).slice(0,300);b=mv.length?`<table class="stack"><thead><tr><th>Data</th><th>Tipus</th><th>Article</th><th>Quantitat</th><th>Origen → destí</th><th>Detall</th></tr></thead><tbody>${mv.map(m=>`<tr><td>${fd(m.at)}</td><td>${esc(m.type)}</td><td>${esc((S.articles[m.article]||{}).name||'?')}</td><td>${esc(m.qty)}</td><td>${esc((S.warehouses[m.from]||{}).name||'')}${m.from&&m.to?' → ':''}${esc((S.warehouses[m.to]||{}).name||'')}</td><td class="sm">${m.eventId?esc((S.events[m.eventId]||{}).name||''):esc(m.reason||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><p class="mut">Encara no hi ha moviments.</p></div>'}
+  if(stTab==='alertes')b=al.length?al.map(x=>`<div class="al">${esc(x.msg)}</div>`).join(''):'<div class="al ok">Cap alerta d\'estoc.</div>';
+  return `<div class="bar"><h2>Estoc de marxandatge</h2></div><div class="tabs" style="margin-top:0">${tb.map(t=>`<button data-st="${t[0]}" class="${stTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${b}`;
+}
+function artForm(a){a=a||{};const o=modal(`<h2>${a.id?'Edita l\'article':'Nou article'}</h2><form id="af"><div class="fg"><label class="f">Nom *<input id="a_n" required value="${esc(a.name||'')}"></label><label>Referència<input id="a_r" value="${esc(a.ref||'')}"></label><label>Estoc de seguretat (total)<input id="a_s" type="number" min="0" step="1" value="${esc(a.safety??0)}"></label><label class="f">Descripció<textarea id="a_d" rows="2">${esc(a.desc||'')}</textarea></label></div><div class="acts">${a.id?'<button type="button" class="d" data-del style="margin-right:auto">Esborra</button>':''}<button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  const dl=o.querySelector('[data-del]');if(dl)dl.onclick=()=>{if(list('reservations').some(r=>r.article===a.id&&!r.closed)||artTot(a.id).p){toast('No es pot esborrar: té estoc o reserves.');return}ask(`S'esborrarà l'article «${a.name}».`,async()=>{close(o);await del('articles',a.id)})};
+  o.querySelector('#af').onsubmit=async ev=>{ev.preventDefault();await put('articles',{...a,name:fv(o,'a_n'),ref:fv(o,'a_r'),safety:Number(fv(o,'a_s')||0),desc:fv(o,'a_d')});close(o)}}
+function artView(id){const a=S.articles[id];const ws=list('warehouses').sort((x,y)=>x.name.localeCompare(y.name));const rs=activeRes().filter(r=>r.article===id);const t=artTot(id);
+  const o=modal(`<div class="eh"><h2>${esc(a.name)}</h2><div style="display:flex;gap:6px"><button data-ed>Edita</button><button data-x>Tanca ✕</button></div></div>${a.desc?`<div class="desc">${esc(a.desc)}</div>`:''}
+  <p>Disponible total <b>${t.d}</b> · estoc de seguretat ${esc(a.safety||0)}</p>
+  <h3 style="font-size:19px;margin:14px 0 6px">Per magatzem</h3><table class="stack"><thead><tr><th>Magatzem</th><th>Físic</th><th>Reservat</th><th>Disponible</th></tr></thead><tbody>${ws.map(w=>{const p=phys(id,w.id),r=resv(id,w.id);return `<tr><td>${esc(w.name)}</td><td>${p}</td><td>${r}</td><td style="color:${p-r<0?'var(--red)':'inherit'}">${p-r}</td></tr>`}).join('')}</tbody></table>
+  <h3 style="font-size:19px;margin:14px 0 6px">Esdeveniments amb reserva</h3>${rs.length?`<table class="stack"><thead><tr><th>Esdeveniment</th><th>Data</th><th>Magatzem</th><th>Quantitat</th></tr></thead><tbody>${rs.map(r=>{const e=S.events[r.eventId];return `<tr class="cl" data-ev="${esc(r.eventId)}"><td>${esc(e.name)}</td><td>${fd(evStart(e))}</td><td>${esc((S.warehouses[r.wh]||{}).name||'?')}</td><td>${esc(r.qty)}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">Cap reserva oberta.</p>'}`,true);
+  o.querySelector('[data-x]').onclick=()=>close(o);o.querySelector('[data-ed]').onclick=()=>{close(o);artForm(a)};o.addEventListener('click',ev=>{if(ev.target.closest('[data-ev]'))close(o)})}
+function whForm(w){w=w||{};const o=modal(`<h2>${w.id?'Edita el magatzem':'Nou magatzem'}</h2><form id="wf"><div class="fg"><label class="f">Nom *<input id="w_n" required value="${esc(w.name||'')}"></label><label class="f">Adreça o ubicació<input id="w_a" value="${esc(w.addr||'')}"></label><label class="f">Persona de referència<input id="w_r" value="${esc(w.ref||'')}"></label></div><div class="acts">${w.id?'<button type="button" class="d" data-del style="margin-right:auto">Esborra</button>':''}<button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  const dl=o.querySelector('[data-del]');if(dl)dl.onclick=()=>{if(list('stock').some(s=>s.wh===w.id&&s.qty)||activeRes().some(r=>r.wh===w.id)){toast('No es pot esborrar: té estoc o reserves.');return}ask(`S'esborrarà el magatzem «${w.name}».`,async()=>{close(o);await del('warehouses',w.id)})};
+  o.querySelector('#wf').onsubmit=async ev=>{ev.preventDefault();await put('warehouses',{...w,name:fv(o,'w_n'),addr:fv(o,'w_a'),ref:fv(o,'w_r')});close(o)}}
+function movForm(type){
+  const as=list('articles').sort((a,b)=>a.name.localeCompare(b.name)),ws=list('warehouses').sort((a,b)=>a.name.localeCompare(b.name));
+  if(!as.length||!ws.length){toast('Cal com a mínim un article i un magatzem.');return}
+  const A=opt([['','Tria…'],...as.map(a=>[a.id,a.name])]),W=opt([['','Tria…'],...ws.map(w=>[w.id,w.name])]);
+  const f={Entrada:`<label>Magatzem de destí *<select id="m_to" required>${W}</select></label><label>Quantitat *<input id="m_q" type="number" min="1" step="1" required></label><label class="f">Motiu<input id="m_r" placeholder="Compra, recepció…"></label>`,
+   'Traspàs':`<label>Des de *<select id="m_from" required>${W}</select></label><label>Cap a *<select id="m_to" required>${W}</select></label><label>Quantitat *<input id="m_q" type="number" min="1" step="1" required></label><label class="f">Motiu<input id="m_r"></label>`,
+   Ajust:`<label>Magatzem *<select id="m_from" required>${W}</select></label><label>Estoc físic comptat *<input id="m_q" type="number" min="0" step="1" required></label><label class="f">Motiu *<input id="m_r" required placeholder="Recompte, trencament, pèrdua…"></label>`}[type];
+  const o=modal(`<h2>${type==='Ajust'?'Ajust d\'inventari':type}</h2><form id="mf"><div class="fg"><label class="f">Article *<select id="m_a" required>${A}</select></label>${f}</div><div id="m_i" class="sm mut" style="margin-top:8px"></div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Registra</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  const g=i=>{const e=o.querySelector('#'+i);return e?e.value.trim():''};
+  const info=()=>{const a=g('m_a'),w=g('m_from')||g('m_to');o.querySelector('#m_i').textContent=a&&w?`Físic actual en aquest magatzem: ${phys(a,w)}`:''};o.addEventListener('input',info);
+  o.querySelector('#mf').onsubmit=async ev=>{ev.preventDefault();const a=g('m_a'),q=Number(g('m_q')),from=g('m_from'),to=g('m_to'),reason=g('m_r');
+    if(type==='Traspàs'&&from===to){toast('L\'origen i el destí han de ser diferents.');return}
+    if(type==='Traspàs'&&q>phys(a,from)){toast('No hi ha prou estoc físic a l\'origen.');return}
+    close(o);const ts=new Date().toTimeString().slice(0,8);
+    if(type==='Entrada'){await put('stock',{id:a+'_'+to,article:a,wh:to,qty:phys(a,to)+q});await put('movements',{at:today(),ts,type,article:a,to,qty:q,reason})}
+    if(type==='Traspàs'){await put('stock',{id:a+'_'+from,article:a,wh:from,qty:phys(a,from)-q});await put('stock',{id:a+'_'+to,article:a,wh:to,qty:phys(a,to)+q});await put('movements',{at:today(),ts,type,article:a,from,to,qty:q,reason})}
+    if(type==='Ajust'){const d=q-phys(a,from);await put('stock',{id:a+'_'+from,article:a,wh:from,qty:q});await put('movements',{at:today(),ts,type:'Ajust d\'inventari',article:a,from,qty:(d>0?'+':'')+d,reason})}
+    toast('Moviment registrat')};
+}
+
+/* ---------- avisos ---------- */
+function mail(to,sub,body){return `mailto:${encodeURIComponent(to||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`}
+function vAv(){
+  const c=cfg(),al=stockAlerts(),tn=taskNotices(),as=list('notices').filter(n=>!n.sent).sort((a,b)=>b.at.localeCompare(a.at));
+  const card=(title,to,sub,body,key)=>`<div class="mo" style="margin-bottom:8px"><div class="eh"><div><b>${esc(title)}</b><div class="mut sm">Per a: ${esc(to||'sense correu')}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="pill" style="padding:9px 14px" href="${esc(mail(to,sub,body))}">Obre el correu</a><button data-sent="${esc(key)}">Marca com a enviat</button></div></div></div>`;
+  const tb=t=>{const e=S.events[t.eventId],ct=contact(t.owner);return{e,ct,body:`Hola ${ct?ct.name:''},\n\nRecordatori de la tasca «${t.title}» de l'esdeveniment «${e.name}».\nData límit: ${fd(t.due)}\nEstat: ${t.status}\n`}};
+  return `<div class="bar"><h2>Avisos</h2></div>
+  ${ME&&ME.mail?'<p class="al ok">El servidor envia els correus automàticament (cada 15 minuts, i a l\'instant per a les assignacions). Aquí veuràs només els que no ha pogut enviar, per exemple perquè el contacte no té correu.</p>':'<p class="mut sm">El correu automàtic no està configurat al servidor (variables SMTP). Prepara cada correu amb «Obre el correu» i marca\'l com a enviat.</p>'}
+  <h3 style="font-size:20px;margin:18px 0 8px">Alertes d'estoc</h3>${al.length?al.map(x=>`<div class="al">${esc(x.msg)}</div>`).join('')+(c.admins?`<a class="pill" style="padding:9px 14px;display:inline-block;margin-top:6px" href="${esc(mail(c.admins,'Alertes d\'estoc de marxandatge',al.map(x=>'- '+x.msg).join('\n')))}">Envia les alertes als administradors</a> <span class="mut sm">${esc(c.admins)}</span>`:'<p class="mut sm">Afegeix els correus dels administradors a Configuració per poder-los avisar.</p>'):'<div class="al ok">Cap alerta d\'estoc.</div>'}
+  <h3 style="font-size:20px;margin:18px 0 8px">Tasques assignades</h3>${as.length?as.map(n=>card(n.subject,n.to,n.subject,n.body,'n:'+n.id)).join(''):'<p class="mut">Cap avís d\'assignació pendent.</p>'}
+  <h3 style="font-size:20px;margin:18px 0 8px">Dates límit (${c.Y} dies o menys) i tasques vençudes</h3>${tn.length?tn.map(x=>{const{e,ct,body}=tb(x.t);return card((x.k==='due'?'S\'acosta: ':'Vençuda: ')+x.t.title+' · '+e.name,ct?ct.email:'',(x.k==='due'?'Recordatori: ':'Tasca vençuda: ')+x.t.title,body,(x.k==='due'?'d:':'o:')+x.t.id)}).join(''):'<p class="mut">Cap avís de data límit pendent.</p>'}`;
+}
+async function markSent(k){const[t,id]=[k.slice(0,1),k.slice(2)];if(t==='n'){const n=S.notices[id];if(n)await put('notices',{...n,sent:true})}else{const x=S.tasks[id];if(x)await put('tasks',{...x,[t==='d'?'sentDue':'sentOver']:true})}}
+
+/* ---------- configuració ---------- */
+function vCfg(){const c=cfg(),cs=list('contacts').sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="bar"><h2>Configuració</h2></div>
+  <form id="cfgf" class="mo" style="margin-bottom:20px"><h3 style="font-size:20px;margin-bottom:10px">Variables del sistema</h3><div class="fg">
+  <label>X · dies del llindar ambre del semàfor<input id="c_x" type="number" min="0" step="1" value="${esc(c.X)}"></label>
+  <label>Y · dies d'antelació de l'avís de data límit<input id="c_y" type="number" min="0" step="1" value="${esc(c.Y)}"></label>
+  <label>Avís de tasca vençuda<select id="c_o">${opt([['1','Sí'],['0','No']],c.overdue?'1':'0')}</select></label>
+  <label>Remitent dels correus<input id="c_s" type="email" value="${esc(c.sender)}"></label>
+  <label class="f">Correus dels administradors (alertes d'estoc), separats per comes<input id="c_a" value="${esc(c.admins)}"></label>
+  <label class="f">Tipologies de patrocini, separades per comes<input id="c_p" value="${esc(c.sponsors.join(', '))}" placeholder="Or, Plata, Bronze, Expositor"></label>
+  </div><div class="acts"><button class="p">Desa les variables</button></div></form>
+  <div class="bar"><h3 style="font-size:20px;margin-right:auto">Contactes (responsables de tasques)</h3><button class="p" data-nc>+ Contacte</button></div>
+  ${cs.length?`<table class="stack"><thead><tr><th>Nom</th><th>Correu</th><th>Tasques obertes</th></tr></thead><tbody>${cs.map(x=>`<tr class="cl" data-ec="${esc(x.id)}"><td><b>${esc(x.name)}</b></td><td>${esc(x.email)}</td><td>${list('tasks').filter(t=>t.owner===x.id&&t.status!=='feta').length}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><p class="mut">Afegeix les persones a qui assignaràs tasques.</p></div>'}
+  <div class="bar" style="margin-top:24px"><h3 style="font-size:20px;margin-right:auto">Usuaris administradors</h3><button class="p" data-nu>+ Usuari</button></div><div id="users"><p class="mut">Carregant…</p></div>`}
+document.addEventListener('submit',async ev=>{if(ev.target.id!=='cfgf')return;ev.preventDefault();const o=ev.target;
+  await put('config',{id:'main',X:Number(fv(o,'c_x')),Y:Number(fv(o,'c_y')),overdue:fv(o,'c_o')==='1',sender:fv(o,'c_s'),admins:fv(o,'c_a'),sponsors:fv(o,'c_p').split(',').map(s=>s.trim()).filter(Boolean)});toast('Variables desades')});
+function conForm(x){x=x||{};const o=modal(`<h2>${x.id?'Edita el contacte':'Nou contacte'}</h2><form id="kf"><div class="fg"><label class="f">Nom *<input id="k_n" required value="${esc(x.name||'')}"></label><label class="f">Correu *<input id="k_e" type="email" required value="${esc(x.email||'')}"></label></div><div class="acts">${x.id?'<button type="button" class="d" data-del style="margin-right:auto">Esborra</button>':''}<button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  const dl=o.querySelector('[data-del]');if(dl)dl.onclick=()=>{if(list('tasks').some(t=>t.owner===x.id&&t.status!=='feta')){toast('Té tasques obertes: reassigna-les abans.');return}ask(`S'esborrarà el contacte «${x.name}».`,async()=>{close(o);await del('contacts',x.id)})};
+  o.querySelector('#kf').onsubmit=async ev=>{ev.preventDefault();await put('contacts',{...x,name:fv(o,'k_n'),email:fv(o,'k_e')});close(o)}}
+
+/* ---------- usuaris ---------- */
+async function fillUsers(){const el=$('#users');if(!el)return;try{const us=await api('GET','/api/users');el.innerHTML=`<table class="stack"><thead><tr><th>Nom</th><th>Correu</th><th></th></tr></thead><tbody>${us.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${ME&&u.email===ME.email?'<span class="mut sm">Tu</span>':`<button class="d" data-du="${esc(u.email)}">Treu l'accés</button>`}</td></tr>`).join('')}</tbody></table>`}catch(e){el.innerHTML='<p class="al">'+esc(e.message)+'</p>'}}
+function userForm(){const o=modal(`<h2>Nou usuari administrador</h2><form id="uf"><div class="fg"><label class="f">Nom *<input id="u_n" required></label><label class="f">Correu *<input id="u_e" type="email" required autocomplete="off"></label><label class="f">Contrasenya inicial * (mínim 8 caràcters)<input id="u_p" type="password" minlength="8" required autocomplete="new-password"></label></div><p class="mut sm">Si el correu ja existeix, se n'actualitzen el nom i la contrasenya.</p><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`);
+  o.querySelector('[data-x]').onclick=()=>close(o);
+  o.querySelector('#uf').onsubmit=async ev=>{ev.preventDefault();try{await api('POST','/api/users',{name:fv(o,'u_n'),email:fv(o,'u_e'),password:o.querySelector('#u_p').value});close(o);fillUsers();toast('Usuari desat')}catch(e){toast(e.message)}}}
+
+/* ---------- inici de sessió ---------- */
+let loginOpen=false;
+function showLogin(){if(loginOpen)return;loginOpen=true;$('#ovs').innerHTML='';$('#st').textContent='';$('#main').innerHTML='';
+  const o=modal(`<h2>Inicia la sessió</h2><form id="lg"><div class="fg"><label class="f">Correu<input id="lg_e" type="email" required autocomplete="username"></label><label class="f">Contrasenya<input id="lg_p" type="password" required autocomplete="current-password"></label></div><p id="lg_m" class="sm" style="color:var(--red)"></p><div class="acts"><button class="p">Entra</button></div></form>`);
+  o.dataset.lock='1';o.querySelector('#lg').onsubmit=async ev=>{ev.preventDefault();const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:fv(o,'lg_e'),password:o.querySelector('#lg_p').value})});if(r.ok)location.reload();else{let m='No s\'ha pogut entrar';try{m=(await r.json()).error||m}catch(x){}o.querySelector('#lg_m').textContent=m}}}
+
+/* ---------- arrencada ---------- */
+assets={upload:async f=>{const r=await fetch('/api/files',{method:'POST',headers:{'content-type':f.type||'application/octet-stream','x-filename':encodeURIComponent(f.name)},body:f});if(r.status===401){showLogin();throw new Error('Cal iniciar sessió')}let j={};try{j=await r.json()}catch(x){}if(!r.ok)throw new Error(j.error||'No s\'ha pogut pujar el fitxer');return j},delete:id=>api('DELETE','/api/files/'+encodeURIComponent(id))};
+async function load(){const j=await api('GET','/api/data');COLS.forEach(c=>S[c]=j[c]||{})}
+const busy=()=>dragging||document.querySelector('.ov form')||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main form'));
+(async()=>{
+  try{const r=await fetch('/api/me');if(r.status===401){showLogin();return}ME=await r.json();await load()}
+  catch(e){$('#st').textContent='No es pot connectar amb el servidor';return}
+  $('#st').innerHTML=`${esc(ME.name)} · <button data-logout style="min-height:30px;padding:2px 10px;color:#fff;background:transparent;border-color:rgb(255 255 255/.5)">Surt</button>`;
+  route();
+  setInterval(async()=>{if(document.hidden||busy())return;try{await load();schedule()}catch(e){}},20000);
+  document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!busy()){try{await load();schedule()}catch(e){}}});
+})();
+}
+</script>
+</body>
+</html>
