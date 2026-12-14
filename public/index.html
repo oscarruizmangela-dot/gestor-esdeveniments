@@ -556,9 +556,9 @@ function showLogin(){if(loginOpen)return;loginOpen=true;$('#ovs').innerHTML='';$
 /* ---------- arrencada ---------- */
 assets={upload:async f=>{const r=await fetch('/api/files',{method:'POST',headers:{'content-type':f.type||'application/octet-stream','x-filename':encodeURIComponent(f.name)},body:f});if(r.status===401){showLogin();throw new Error('Cal iniciar sessió')}let j={};try{j=await r.json()}catch(x){}if(!r.ok)throw new Error(j.error||'No s\'ha pogut pujar el fitxer');return j},delete:id=>api('DELETE','/api/files/'+encodeURIComponent(id))};
 /* ---------- manual d'ús (vídeo) ---------- */
-const MANUAL_GH='https://github.com/oscarruizmangela-dot/gestor-esdeveniments/blob/main/public/manual.mp4';
+const MANUAL_GH='https://oscarruizmangela-dot.github.io/gestor-esdeveniments-manual/';
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-manual]'))return;
-  const o=modal(`<h2>Manual d'ús</h2><p class="mut sm" style="margin:0 0 10px">Dos minuts per conèixer el calendari, les tasques, l'estoc i els avisos.</p><video src="/manual.mp4" controls autoplay playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block"></video><div class="acts"><a href="${MANUAL_GH}" target="_blank" rel="noopener" style="margin-right:auto;align-self:center">Obre'l a GitHub ↗</a><button type="button" data-x>Tanca</button></div>`,true);
+  const o=modal(`<h2>Manual d'ús</h2><p class="mut sm" style="margin:0 0 10px">Dos minuts per conèixer el calendari, les tasques, l'estoc i els avisos.</p><video src="/manual.mp4" controls autoplay playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block"></video><div class="acts"><a href="${MANUAL_GH}" target="_blank" rel="noopener" style="margin-right:auto;align-self:center">Obre'l en una pàgina a part ↗</a><button type="button" data-x>Tanca</button></div>`,true);
   o.querySelector('[data-x]').onclick=()=>close(o)});
 async function load(){const j=await api('GET','/api/data');COLS.forEach(c=>S[c]=j[c]||{})}
 const busy=()=>dragging||document.querySelector('.ov form')||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main form'));
