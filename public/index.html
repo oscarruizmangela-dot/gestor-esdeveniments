@@ -49,13 +49,6 @@ main{padding:18px max(16px,3vw) 48px;max-width:1400px;margin:0 auto}
 </style>
 <header>
 <div class="t"><h1>Gestor d'esdeveniments</h1><span id="st">Connectant…</span></div>
-<nav id="nav">
-<a href="#calendari" data-v="calendari">Calendari</a>
-<a href="#llistat" data-v="llistat">Llistat</a>
-<a href="#estoc" data-v="estoc">Estoc de marxandatge</a>
-<a href="#avisos" data-v="avisos">Avisos <span id="nb"></span></a>
-<a href="#configuracio" data-v="configuracio">Configuració</a>
-</nav>
 </header>
 
 <style>
@@ -83,8 +76,44 @@ main{padding:18px max(16px,3vw) 48px;max-width:1400px;margin:0 auto}
 .wd.td{border-color:var(--red)}
 @media(max-width:600px){.wd{grid-template-columns:1fr}}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:32px;text-align:center}
+
+/* ---------- menú lateral plegable ---------- */
+.shell{display:flex;align-items:flex-start;min-height:calc(100vh - var(--hh,51px))}
+#main{flex:1;min-width:0}
+#nav{position:sticky;top:var(--hh,51px);align-self:flex-start;height:calc(100vh - var(--hh,51px));width:224px;flex:none;display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 8px;background:var(--bg);border:0;border-right:1px solid var(--line);overflow:hidden auto;transition:width .15s ease;z-index:5}
+#nav a,#nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 10px;margin:0;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:14px;font-weight:400;text-align:left;text-decoration:none;white-space:nowrap;position:relative;box-shadow:none}
+#nav svg{flex:none}
+#nav a:hover,#nav button:hover{background:var(--soft)}
+#nav a.on{background:var(--prs);color:var(--pr);font-weight:700;box-shadow:inset 3px 0 0 var(--pr)}
+#nav .nt{color:var(--mut);margin-bottom:6px}
+#nav .nx{color:var(--grn);font-weight:600}
+#nav hr{width:100%;border:0;border-top:1px solid var(--line);margin:8px 0}
+#nav #nb .bad{margin-left:auto}
+body.navc #nav{width:58px}
+body.navc #nav .lb{display:none}
+body.navc #nav #nb .bad{position:absolute;top:3px;right:2px;margin:0;font-size:10px;padding:0 5px}
+@media(max-width:700px){#nav{padding:8px 6px}body:not(.navc) #nav{position:fixed;left:0;top:var(--hh,51px);box-shadow:4px 0 16px rgb(0 0 0/.2)}}
+/* formulari d'esdeveniment: botó de desar sempre visible */
+#ef .acts{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 10px rgb(0 0 0/.08)}
+#ef .acts .p{min-height:40px;padding:0 22px;font-size:15px;font-weight:700}
+#ef .acts .p:disabled{opacity:.7;cursor:progress}
+/* llistat: Google Calendar */
+a.gc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;color:var(--pr);text-decoration:none;border:1px solid var(--bd2);border-radius:4px;padding:4px 10px;background:var(--bg)}
+a.gc:hover{background:var(--soft)}
 </style>
+<div class="shell">
+<nav id="nav" aria-label="Menú principal">
+<button type="button" class="nt" data-navt title="Plega o desplega el menú" aria-label="Plega o desplega el menú"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="lb">Menú</span></button>
+<a href="#calendari" data-v="calendari" title="Calendari"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="lb">Calendari</span></a>
+<a href="#llistat" data-v="llistat" title="Llistat"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span class="lb">Llistat</span></a>
+<a href="#estoc" data-v="estoc" title="Estoc de marxandatge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span class="lb">Estoc de marxandatge</span></a>
+<a href="#avisos" data-v="avisos" title="Avisos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="lb">Avisos</span><span id="nb"></span></a>
+<a href="#configuracio" data-v="configuracio" title="Configuració"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span class="lb">Configuració</span></a>
+<hr>
+<button type="button" class="nx" data-xls title="Exporta a Excel tots els esdeveniments, tasques i marxandatge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 12l4 5M13 12l-4 5"/></svg><span class="lb">Exporta a Excel</span></button>
+</nav>
 <main id="main"><p class="mut">Carregant dades…</p></main>
+</div>
 
 <style>
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;justify-content:center;align-items:flex-start;padding:4vh 12px;overflow-y:auto;z-index:20}
@@ -238,7 +267,10 @@ const VIEWS=['calendari','llistat','estoc','avisos','configuracio'];
 let view='calendari';
 const cal={mode:'any',y:new Date().getFullYear(),m:new Date().getMonth(),w:null};
 let listY=new Date().getFullYear(),stTab='articles';
-function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'calendari';render()}
+const setHH=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',setHH);new ResizeObserver(setHH).observe(document.querySelector('header'));
+function setNav(c){document.body.classList.toggle('navc',c);try{localStorage.setItem('navc',c?'1':'0')}catch(e){}}
+{let c=null;try{c=localStorage.getItem('navc')}catch(e){}document.body.classList.toggle('navc',c===null?innerWidth<700:c==='1')}
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'calendari';if(innerWidth<700)document.body.classList.add('navc');render()}
 window.addEventListener('hashchange',route);
 
 function render(){
@@ -287,10 +319,75 @@ function vCal(){
 /* ---------- llistat ---------- */
 function vList(){
   const evs=list('events').filter(e=>{const a=evStart(e),b=evEnd(e);return a&&(a.slice(0,4)<=String(listY)&&b.slice(0,4)>=String(listY))}).sort((x,y)=>evStart(x).localeCompare(evStart(y)));
-  return `<div class="bar"><h2>Esdeveniments ${listY}</h2><button data-ly="-1" aria-label="Any anterior">‹ ${listY-1}</button><button data-ly="1" aria-label="Any següent">${listY+1} ›</button><button class="p" data-new="ev">+ Esdeveniment</button></div>
-  ${evs.length?`<table class="stack"><thead><tr><th>Esdeveniment</th><th>Dates</th><th>Estat</th><th>Patrocini</th><th>Tasques</th></tr></thead><tbody>${evs.map(e=>{const ts=evTasks(e.id),f=ts.filter(t=>t.status==='feta').length,o=overdue(e.id);
-    return `<tr class="cl" data-ev="${esc(e.id)}"><td><b>${esc(e.name)}</b><div class="mut sm">${esc([e.venue,e.city].filter(Boolean).join(' · '))}</div></td><td>${fd(evStart(e))}${evEnd(e)!==evStart(e)?' – '+fd(evEnd(e)):''}</td><td><span class="pill">${esc(e.status)}</span></td><td>${esc(e.sponsor||'')}</td><td>${f}/${ts.length} fetes ${o?`<span class="bad">${o} vençudes</span>`:''}</td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><p class="mut">No hi ha esdeveniments el ${listY}.</p></div>`}`;
+  return `<div class="bar"><h2>Esdeveniments ${listY}</h2><button data-ly="-1" aria-label="Any anterior">‹ ${listY-1}</button><button data-ly="1" aria-label="Any següent">${listY+1} ›</button><button data-xls title="Exporta a Excel tots els esdeveniments, tasques i marxandatge">Exporta a Excel</button><button class="p" data-new="ev">+ Esdeveniment</button></div>
+  ${evs.length?`<table class="stack"><thead><tr><th>Esdeveniment</th><th>Dates</th><th>Estat</th><th>Patrocini</th><th>Tasques</th><th>Calendari</th></tr></thead><tbody>${evs.map(e=>{const ts=evTasks(e.id),f=ts.filter(t=>t.status==='feta').length,o=overdue(e.id);
+    return `<tr class="cl" data-ev="${esc(e.id)}"><td><b>${esc(e.name)}</b><div class="mut sm">${esc([e.venue,e.city].filter(Boolean).join(' · '))}</div></td><td>${fd(evStart(e))}${evEnd(e)!==evStart(e)?' – '+fd(evEnd(e)):''}</td><td><span class="pill">${esc(e.status)}</span></td><td>${esc(e.sponsor||'')}</td><td>${f}/${ts.length} fetes ${o?`<span class="bad">${o} vençudes</span>`:''}</td><td><a class="gc" data-gc href="${esc(gcalUrl(e))}" target="_blank" rel="noopener" title="Obre Google Calendar amb l'esdeveniment preparat per desar">${GC_ICON}Google Calendar</a></td></tr>`}).join('')}</tbody></table>`:`<div class="empty"><p class="mut">No hi ha esdeveniments el ${listY}.</p></div>`}`;
 }
+
+
+/* ---------- Google Calendar ---------- */
+const GC_ICON='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+function gcalUrl(e){
+  const days=(e.days||[]).filter(d=>d.date).sort((a,b)=>a.date.localeCompare(b.date));if(!days.length)return'https://calendar.google.com/';
+  const f=days[0],l=days[days.length-1],ymd=x=>x.replace(/-/g,''),hm=x=>x.replace(':','')+'00';
+  let dates;
+  if(days.length===1&&f.start){let end=f.end;if(!end){const[h,m]=f.start.split(':').map(Number);end=pad(Math.min(23,h+1))+':'+pad(m)}dates=ymd(f.date)+'T'+hm(f.start)+'/'+ymd(f.date)+'T'+hm(end)}
+  else dates=ymd(f.date)+'/'+ymd(addD(l.date,1));
+  const det=[e.desc,days.length>1||!f.start?'Horaris:\n'+days.map(d=>'· '+fd(d.date)+(d.start?' '+d.start+(d.end?'–'+d.end:''):'')).join('\n'):'',
+    e.stno?'Estand: '+e.stno:'',e.sponsor?'Patrocini: '+e.sponsor:'',e.org?'Organitzador: '+e.org:'',e.web||''].filter(Boolean).join('\n\n');
+  const q=new URLSearchParams({action:'TEMPLATE',text:e.name||'Esdeveniment',dates,details:det,location:[e.venue,e.city].filter(Boolean).join(', '),ctz:'Europe/Madrid'});
+  return 'https://calendar.google.com/calendar/render?'+q.toString();
+}
+
+/* ---------- exportació a Excel (.xlsx propi, sense llibreries) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),dt=enc.encode(f.data),crc=crc32(dt);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,dt.length,true);h.setUint32(22,dt.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,dt);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,dt.length,true);c.setUint32(24,dt.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+dt.length}
+  const cdLen=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const xDate=s=>{if(!/^\d{4}-\d{2}-\d{2}/.test(s||''))return null;const[y,m,d]=s.slice(0,10).split('-').map(Number);let v=(Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5;const t=(s.slice(11,16)||'').split(':');if(t.length===2&&t[0]!=='')v+=(Number(t[0])*60+Number(t[1]))/1440;return v};
+function sheetXml(cols,rows){
+  const cell=(v,r,c,head)=>{const ref=colL(c)+r;
+    if(head)return`<c r="${ref}" t="inlineStr" s="1"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+    if(v==null||v==='')return'';
+    if(typeof v==='object'&&v.date!=null){const n=xDate(v.date);return n==null?'':`<c r="${ref}" s="${v.date.length>10?4:2}"><v>${n}</v></c>`}
+    if(typeof v==='number'&&isFinite(v))return`<c r="${ref}" s="${Number.isInteger(v)?0:3}"><v>${v}</v></c>`;
+    return`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const head=`<row r="1">${cols.map((c,i)=>cell(c[0],1,i,true)).join('')}</row>`;
+  const body=rows.map((row,ri)=>`<row r="${ri+2}">${row.map((v,ci)=>cell(v,ri+2,ci)).join('')}</row>`).join('');
+  const last=colL(cols.length-1)+(rows.length+1);
+  return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c,i)=>`<col min="${i+1}" max="${i+1}" width="${c[1]}" customWidth="1"/>`).join('')}</cols><sheetData>${head}${body}</sheetData>${rows.length?`<autoFilter ref="A1:${last}"/>`:''}</worksheet>`}
+function buildXlsx(sheets){
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${sheets.some(s=>s.rows.length)?`<definedNames>${sheets.map((s,i)=>s.rows.length?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(s.name)}'!$A$1:$${colL(s.cols.length-1)}$${s.rows.length+1}</definedName>`:'').join('')}</definedNames>`:''}</workbook>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0176D3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  const root=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:root},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:rels},{name:'xl/styles.xml',data:styles},...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(s.cols,s.rows)}))])}
+function exportXlsx(){
+  const num=v=>v===''||v==null||isNaN(Number(v))?(v||''):Number(v);
+  const evs=list('events').sort((a,b)=>evStart(a).localeCompare(evStart(b)));
+  const evName=id=>(S.events[id]||{}).name||'';
+  const who=id=>S.contacts[id]||{};
+  const art=id=>S.articles[id]||{},wh=id=>(S.warehouses[id]||{}).name||'';
+  const sheets=[
+   {name:'Esdeveniments',cols:[['Esdeveniment',34],['Estat',12],['Inici',12],['Fi',12],['Dies i horaris',38],['Recinte',30],['Ciutat',20],['Organitzador',26],['Contacte organitzador',30],['Patrocini',13],['Preu (€, sense IVA)',16],['Invitacions',11],['Estand (m)',11],['Núm. estand',14],['Web',34],['Muntatge',17],['Desmuntatge',17],['Tasques fetes',13],['Tasques totals',13],['Tasques vençudes',15],['Descripció',50],['Observacions',40]],
+    rows:evs.map(e=>{const ts=evTasks(e.id);return[e.name,e.status,{date:evStart(e)},{date:evEnd(e)},(e.days||[]).map(d=>fd(d.date)+(d.start?' '+d.start+(d.end?'–'+d.end:''):'')).join('; '),e.venue,e.city,e.org,e.orgc,e.sponsor,num(e.price),num(e.inv),e.sw||e.sd?`${e.sw||'?'} × ${e.sd||'?'}`:'',e.stno,e.web,{date:e.su||''},{date:e.td||''},ts.filter(t=>t.status==='feta').length,ts.length,overdue(e.id),e.desc,e.notes]})},
+   {name:'Tasques',cols:[['Esdeveniment',34],['Inici esdeveniment',16],['Tasca',40],['Responsable',22],['Correu',28],['Data límit',12],['Estat',11],['Semàfor',12],['Descripció',50]],
+    rows:list('tasks').map(t=>({t,e:S.events[t.eventId]})).filter(x=>x.e).sort((a,b)=>evStart(a.e).localeCompare(evStart(b.e))||(a.t.order??0)-(b.t.order??0)).map(({t,e})=>{const l=light(t);return[e.name,{date:evStart(e)},t.title,who(t.owner).name||'',who(t.owner).email||'',{date:t.due||''},t.status,{r:'Vençuda',a:'Falten pocs dies',g:'A temps',n:'Feta'}[l]||'',t.desc]})},
+   {name:'Marxandatge',cols:[['Esdeveniment',34],['Inici esdeveniment',16],['Article',30],['Referència',14],['Magatzem',30],['Reservat',10],['Tancat',8]],
+    rows:list('reservations').filter(r=>S.events[r.eventId]).sort((a,b)=>evStart(S.events[a.eventId]).localeCompare(evStart(S.events[b.eventId]))).map(r=>[evName(r.eventId),{date:evStart(S.events[r.eventId])},art(r.article).name||'',art(r.article).ref||'',wh(r.wh),num(r.qty),r.closed?'Sí':'No'])},
+   {name:'Estoc',cols:[['Article',30],['Referència',14],['Magatzem',30],['Estoc físic',11],['Estoc de seguretat',17]],
+    rows:list('stock').map(s=>[art(s.article).name||'',art(s.article).ref||'',wh(s.wh),num(s.qty),num(art(s.article).safety)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ca'))}];
+  const blob=buildXlsx(sheets),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`gestor-esdeveniments-${today()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast(`Excel descarregat: ${evs.length} esdeveniments, ${sheets[1].rows.length} tasques`)}
 
 /* ---------- modals ---------- */
 function modal(html,wide){const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="md${wide?' w':''}" role="dialog" aria-modal="true">${html}</div>`;$('#ovs').appendChild(o);o.addEventListener('click',e=>{if(e.target===o)close(o)});const f=o.querySelector('input,select,textarea');if(f)setTimeout(()=>f.focus(),30);return o}
@@ -304,7 +401,7 @@ const fv=(o,id)=>o.querySelector('#'+id).value.trim();
 /* ---------- formulari d'esdeveniment ---------- */
 function dayRow(d){return `<div class="dr" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px"><input type="date" class="dd" value="${esc(d.date||'')}" aria-label="Data"><input type="time" class="ds" value="${esc(d.start||'')}" aria-label="Hora d'inici"><input type="time" class="de" value="${esc(d.end||'')}" aria-label="Hora de fi"><button type="button" class="d" data-rm aria-label="Treu el dia">×</button></div>`}
 function evForm(e){
-  e=e||{status:'previst',days:[{date:today()}]};const c=cfg();
+  e=e||{status:'previst',days:[{date:today()}]};const c=cfg();const nid=e.id||uid();let saving=false;
   const sp=[['','—'],...c.sponsors.map(s=>[s,s])];if(e.sponsor&&!c.sponsors.includes(e.sponsor))sp.push([e.sponsor,e.sponsor]);
   const o=modal(`<h2>${e.id?'Edita l\'esdeveniment':'Nou esdeveniment'}</h2><form id="ef"><div class="fg">
   <label class="f">Nom *<input id="e_name" required value="${esc(e.name||'')}"></label>
@@ -325,15 +422,17 @@ function evForm(e){
   <label>Muntatge<input id="e_su" type="datetime-local" value="${esc(e.su||'')}"></label>
   <label>Desmuntatge<input id="e_td" type="datetime-local" value="${esc(e.td||'')}"></label>
   <label class="f">Observacions<textarea id="e_notes" rows="2">${esc(e.notes||'')}</textarea></label>
-  </div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p">Desa</button></div></form>`,true);
+  </div><div class="acts"><button type="button" data-x>Cancel·la</button><button class="p" id="e_save">Desa l'esdeveniment</button></div></form>`,true);
   o.querySelector('[data-x]').onclick=()=>close(o);
   o.querySelector('#addday').onclick=()=>{const rows=o.querySelectorAll('.dd');const last=rows.length?rows[rows.length-1].value:'';o.querySelector('#days').insertAdjacentHTML('beforeend',dayRow({date:last?addD(last,1):today()}))};
   o.querySelector('#days').onclick=ev=>{if(ev.target.matches('[data-rm]'))ev.target.closest('.dr').remove()};
-  o.querySelector('#ef').onsubmit=async ev=>{ev.preventDefault();
+  o.querySelector('#ef').onsubmit=async ev=>{ev.preventDefault();if(saving)return;
     const days=[...o.querySelectorAll('.dr')].map(r=>({date:r.querySelector('.dd').value,start:r.querySelector('.ds').value,end:r.querySelector('.de').value})).filter(d=>d.date).sort((a,b)=>a.date.localeCompare(b.date));
     if(!days.length){toast('Cal com a mínim un dia amb data.');return}
-    const n={...e,name:fv(o,'e_name'),desc:fv(o,'e_desc'),status:fv(o,'e_status'),sponsor:fv(o,'e_sponsor'),price:fv(o,'e_price'),inv:fv(o,'e_inv'),sw:fv(o,'e_sw'),sd:fv(o,'e_sd'),days,venue:fv(o,'e_venue'),city:fv(o,'e_city'),org:fv(o,'e_org'),orgc:fv(o,'e_orgc'),stno:fv(o,'e_stno'),web:fv(o,'e_web'),su:fv(o,'e_su'),td:fv(o,'e_td'),notes:fv(o,'e_notes'),docs:e.docs||[]};
-    const r=await put('events',n);close(o);if(!e.id)openEvent(r.id)};
+    const n={...e,id:nid,name:fv(o,'e_name'),desc:fv(o,'e_desc'),status:fv(o,'e_status'),sponsor:fv(o,'e_sponsor'),price:fv(o,'e_price'),inv:fv(o,'e_inv'),sw:fv(o,'e_sw'),sd:fv(o,'e_sd'),days,venue:fv(o,'e_venue'),city:fv(o,'e_city'),org:fv(o,'e_org'),orgc:fv(o,'e_orgc'),stno:fv(o,'e_stno'),web:fv(o,'e_web'),su:fv(o,'e_su'),td:fv(o,'e_td'),notes:fv(o,'e_notes'),docs:e.docs||[]};
+    const btn=o.querySelector('#e_save');saving=true;btn.disabled=true;btn.textContent='Desant…';
+    try{await api('PUT','/api/docs/events/'+encodeURIComponent(nid),n);S.events[nid]=n;schedule();close(o);toast('Esdeveniment desat');if(!e.id)openEvent(nid)}
+    catch(err){saving=false;btn.disabled=false;btn.textContent='Desa l\'esdeveniment';toast('No s\'ha pogut desar: '+err.message+'. Torna-ho a provar.')}};
 }
 
 /* ---------- fitxa d'esdeveniment ---------- */
@@ -367,7 +466,10 @@ function refreshPanel(){
   const up=pb.querySelector('#up');if(up)up.onchange=async()=>{const f=up.files[0];if(!f)return;toast('Pujant '+f.name+'…');try{const r=await assets.upload(f);const ev=S.events[curEv];await put('events',{...ev,docs:[...(ev.docs||[]),{type:'file',title:f.name,asset:r.id,size:r.sizeBytes,at:today()}]});toast('Fitxer pujat')}catch(err){toast(err.message||'No s\'ha pogut pujar el fitxer')}};
 }
 document.addEventListener('click',ev=>{
+  if(ev.target.closest('a[data-gc]'))return;
   const b=ev.target.closest('button,[data-ev],[data-mo],[data-ea],[data-ew],[data-ec]');if(!b)return;const d=b.dataset;
+  if(d.navt!==undefined){setNav(!document.body.classList.contains('navc'));return}
+  if(d.xls!==undefined){exportXlsx();return}
   if(d.ev){openEvent(d.ev);return}
   if(d.mo!==undefined){cal.mode='mes';cal.m=Number(d.mo);render();return}
   if(d.mode){const pv=cal.mode;cal.mode=d.mode;if(d.mode==='setmana')cal.w=monStart(pv==='mes'?cal.y+'-'+pad(cal.m+1)+'-01':pv==='any'&&cal.y!==new Date().getFullYear()?cal.y+'-01-01':today());render();return}
